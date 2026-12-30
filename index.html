@@ -119,4 +119,462 @@
   <div id="hud-bottom-right" class="hud-box">
     <div style="color:#fbbf24; font-weight:700; margin-bottom:4px;">ÍNDICE DE DESPERTOS</div>
     <div id="boss-info">Chefe do Andar: —</div>
-    <div id="quest-info"
+    <div id="quest-info" style="color:#cbd5e1; margin-top:4px;">Derrote o chefe para abrir a alma.</div>
+  </div>
+
+  <div id="hud-controls">
+    <div class="key-pill"><b>WASD</b>Mover</div>
+    <div class="key-pill"><b>Espaço</b>Golpe</div>
+    <div class="key-pill"><b>Q</b>AoE</div>
+    <div class="key-pill"><b>E</b>Absorver Alma</div>
+    <div class="key-pill"><b>R</b>Convocar</div>
+    <div id="pill-1" class="key-pill"><b>1</b>Auto-Andar</div>
+    <div id="pill-2" class="key-pill"><b>2</b>Auto-Skill</div>
+    <div id="pill-3" class="key-pill"><b>3</b>Auto-Poção</div>
+  </div>
+
+  <button id="btn-absorb-float" type="button">Absorver Alma [E]</button>
+  <div id="toast"></div>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    const SAVE_KEY = 'despertar_alpha_05_save_v2';
+    const ZONES = ['SANCTUARY', 'RIFT_MINOR', 'RIFT_DEEP'];
+    const ZONE_THEMES = {
+      SANCTUARY:  { name: 'SANTUÁRIO',       bg: 0x091628, fog: 0x091628, floor: 0x16324f, ring: 0x38bdf8, pillar: 0x60a5fa },
+      RIFT_MINOR: { name: 'FENDA MENOR',     bg: 0x071d1c, fog: 0x071d1c, floor: 0x113d39, ring: 0x2dd4bf, pillar: 0x34d399 },
+      RIFT_DEEP:  { name: 'FENDA PROFUNDA',  bg: 0x1e0b16, fog: 0x1e0b16, floor: 0x3b1724, ring: 0xf59e0b, pillar: 0xf43f5e },
+    };
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 140);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xbbe6ff, 0.85));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    dirLight.position.set(10, 22, 12);
+    scene.add(dirLight);
+
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x16324f, roughness: 0.72, metalness: 0.15 });
+    const floorMesh = new THREE.Mesh(new THREE.CylinderGeometry(24, 26, 1.2, 48), floorMat);
+    floorMesh.position.y = -0.6;
+    scene.add(floorMesh);
+
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide });
+    const outerRing = new THREE.Mesh(new THREE.RingGeometry(11.6, 12.1, 64), ringMat);
+    outerRing.rotation.x = -Math.PI / 2;
+    outerRing.position.y = 0.04;
+    scene.add(outerRing);
+
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa, roughness: 0.45, metalness: 0.35 });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const g = new THREE.Group();
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 5.2, 12), pillarMat);
+      col.position.y = 2.6;
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(1.05, 1.2, 6), new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.3 }));
+      cap.position.y = 5.8;
+      g.add(col, cap);
+      g.position.set(Math.cos(a) * 14.5, 0, Math.sin(a) * 14.5);
+      scene.add(g);
+    }
+
+    function createStylizedUnit({ bodyColor, accentColor, scale = 1, isBoss = false, isSoul = false }) {
+      const group = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: bodyColor, emissive: isSoul ? accentColor : bodyColor,
+        emissiveIntensity: isSoul ? 0.55 : 0.14, roughness: 0.35, metalness: 0.25
+      });
+      const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.25, metalness: 0.5 });
+
+      if (isSoul) {
+        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 0), bodyMat);
+        core.position.y = 1.15;
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 8, 24), accentMat);
+        halo.rotation.x = Math.PI / 2;
+        halo.position.y = 1.15;
+        group.add(core, halo);
+      } else {
+        const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.78, 1.65, 14), bodyMat);
+        cloak.position.y = 0.85;
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.95, 12), bodyMat);
+        torso.position.y = 1.52;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), accentMat);
+        head.position.y = 2.22;
+        const aura = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.92, 28), new THREE.MeshBasicMaterial({ color: accentColor, side: THREE.DoubleSide }));
+        aura.rotation.x = -Math.PI / 2;
+        aura.position.y = 0.05;
+        group.add(cloak, torso, head, aura);
+
+        if (isBoss) {
+          for (const side of [-1, 1]) {
+            const horn = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.15, 8), accentMat);
+            horn.position.set(side * 0.45, 2.75, 0);
+            horn.rotation.z = -side * 0.42;
+            group.add(horn);
+          }
+          const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+          core.position.set(0, 1.65, 0.45);
+          group.add(core);
+        }
+      }
+      group.scale.setScalar(scale);
+      return group;
+    }
+
+    const state = {
+      arch: null, level: 1, xp: 0, score: 0,
+      hp: 120, maxHp: 120, mp: 100, maxMp: 100, dmg: 22,
+      zone: 'SANCTUARY', dungeonFloor: 1,
+      autoWalk: false, autoSkill: false, autoPotion: true,
+      lastPotionAt: 0, lastSkillAt: 0,
+      vaultEchoes: [], foes: [], remnants: [], effects: [],
+      maxActiveEchoes: 12,
+    };
+
+    const playerMesh = createStylizedUnit({ bodyColor: 0x38bdf8, accentColor: 0xe0f2fe, scale: 1.05 });
+    scene.add(playerMesh);
+
+    const activeEchoes = [];
+    const keys = {};
+    let toastTimer = null, lastAttackTick = 0, lastEnemyHitPlayer = 0;
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+    }
+
+    function saveGame() {
+      if (!state.arch) return;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          arch: state.arch, level: state.level, xp: state.xp, score: state.score,
+          zone: state.zone, dungeonFloor: state.dungeonFloor,
+          autoWalk: state.autoWalk, autoSkill: state.autoSkill, autoPotion: state.autoPotion,
+          vaultEchoes: state.vaultEchoes.map(e => ({ name: e.name, isBoss: !!e.isBoss, floor: e.floor || 1, dmg: e.dmg }))
+        }));
+      } catch {}
+    }
+
+    function applyZoneTheme() {
+      const t = ZONE_THEMES[state.zone] || ZONE_THEMES.SANCTUARY;
+      scene.background = new THREE.Color(t.bg);
+      scene.fog = new THREE.FogExp2(t.fog, 0.022);
+      floorMat.color.setHex(t.floor);
+      ringMat.color.setHex(t.ring);
+      pillarMat.color.setHex(t.pillar);
+    }
+
+    function clearEntities(list) {
+      while (list.length) {
+        const item = list.pop();
+        if (item?.mesh) scene.remove(item.mesh);
+      }
+    }
+
+    function rebuildEchoes() {
+      clearEntities(activeEchoes);
+      const sorted = [...state.vaultEchoes].sort((a, b) => (b.isBoss ? 1 : 0) - (a.isBoss ? 1 : 0) || b.dmg - a.dmg);
+      const slice = sorted.slice(0, state.maxActiveEchoes);
+      slice.forEach((e, idx) => {
+        const mesh = createStylizedUnit({
+          bodyColor: e.isBoss ? 0xa855f7 : 0x14b8a6,
+          accentColor: e.isBoss ? 0xfbbf24 : 0x99f6e4,
+          scale: e.isBoss ? 1.25 : 0.85,
+          isSoul: false,
+        });
+        const ang = (idx / Math.max(slice.length, 1)) * Math.PI * 2;
+        mesh.position.set(playerMesh.position.x + Math.cos(ang) * 3.5, 0, playerMesh.position.z + Math.sin(ang) * 3.5);
+        scene.add(mesh);
+        activeEchoes.push({ ...e, mesh });
+      });
+    }
+
+    function spawnFloorWave() {
+      clearEntities(state.foes);
+      if (state.zone === 'SANCTUARY') return;
+      const f = state.dungeonFloor;
+      const bossLv = f * 4 + 2;
+      const coords = [[-5, -4], [0, -6], [5, -4], [-3, -9], [3, -9]];
+      coords.forEach(([x, z], i) => {
+        const isBoss = i === 2;
+        const hp = (isBoss ? 220 : 65) + f * (isBoss ? 85 : 22);
+        const dmg = (isBoss ? 20 : 9) + f * (isBoss ? 6 : 2);
+        const mesh = createStylizedUnit({
+          bodyColor: isBoss ? 0x9333ea : 0xe11d48,
+          accentColor: isBoss ? 0xfacc15 : 0xfda4af,
+          scale: isBoss ? 1.65 : 0.95,
+          isBoss,
+        });
+        mesh.position.set(x, 0, z);
+        scene.add(mesh);
+        state.foes.push({
+          name: isBoss ? `Soberano do Andar ${f}` : `Eco Hostil Nv.${f + 1}`,
+          lv: isBoss ? bossLv : f + 1,
+          isBoss, hp, maxHp: hp, dmg, mesh,
+        });
+      });
+    }
+
+    function enterArenaWithArchetype(id) {
+      try {
+        const map = {
+          mage: { id: 'mage', name: 'Mago Astral', color: 0x38bdf8 },
+          tank: { id: 'tank', name: 'Guardião de Aço', color: 0x34d399 },
+          necromancer: { id: 'necromancer', name: 'Arauto das Sombras', color: 0xc084fc },
+        };
+        state.arch = map[id] || map.mage;
+        if (playerMesh.children[0]?.material) playerMesh.children[0].material.color.setHex(state.arch.color);
+        state.maxHp = 120 + (state.arch.id === 'tank' ? 80 : 0);
+        state.maxMp = 100 + (state.arch.id === 'mage' ? 60 : 0);
+        state.hp = state.maxHp;
+        state.mp = state.maxMp;
+        state.zone = 'RIFT_MINOR';
+        applyZoneTheme();
+        spawnFloorWave();
+        saveGame();
+        updateHUD();
+      } finally {
+        const screen = document.getElementById('archetype-screen');
+        if (screen) screen.style.display = 'none';
+      }
+    }
+
+    function toggleAuto(kind) {
+      if (kind === 'walk') state.autoWalk = !state.autoWalk;
+      if (kind === 'skill') state.autoSkill = !state.autoSkill;
+      if (kind === 'potion') state.autoPotion = !state.autoPotion;
+      const label = kind === 'walk' ? 'Andar' : kind === 'skill' ? 'Habilidade' : 'Poção';
+      const active = state[kind === 'walk' ? 'autoWalk' : kind === 'skill' ? 'autoSkill' : 'autoPotion'];
+      showToast(`Auto-${label}: ${active ? 'ON' : 'OFF'}`);
+      saveGame();
+      updateHUD();
+    }
+
+    function cycleZone() {
+      const idx = (ZONES.indexOf(state.zone) + 1) % ZONES.length;
+      state.zone = ZONES[idx];
+      applyZoneTheme();
+      spawnFloorWave();
+      saveGame();
+      updateHUD();
+    }
+
+    function resetSave() {
+      try { localStorage.removeItem(SAVE_KEY); } catch {}
+      location.reload();
+    }
+
+    function spawnEffect(x, z, color, radius = 3.2) {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.25, radius * 0.45, 32),
+        new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(x, 0.08, z);
+      scene.add(ring);
+      state.effects.push({ mesh: ring, born: performance.now(), duration: 340 });
+    }
+
+    function doAttack() {
+      const origin = playerMesh.position;
+      spawnEffect(origin.x, origin.z, 0x38bdf8, 2.2);
+      for (let i = state.foes.length - 1; i >= 0; i--) {
+        const foe = state.foes[i];
+        if (foe.mesh.position.distanceTo(origin) < 5.5) {
+          foe.hp -= state.dmg;
+          if (foe.hp <= 0) defeatFoe(i);
+        }
+      }
+    }
+
+    function doSkillAoE() {
+      if (state.mp < 22) return;
+      state.mp -= 22;
+      const origin = playerMesh.position;
+      spawnEffect(origin.x, origin.z, 0xc084fc, 5.4);
+      for (let i = state.foes.length - 1; i >= 0; i--) {
+        const foe = state.foes[i];
+        if (foe.mesh.position.distanceTo(origin) < 8.5) {
+          foe.hp -= Math.round(state.dmg * 1.9);
+          if (foe.hp <= 0) defeatFoe(i);
+        }
+      }
+    }
+
+    function defeatFoe(index) {
+      const foe = state.foes[index];
+      if (!foe) return;
+      state.score += foe.isBoss ? 320 * state.dungeonFloor : 60;
+      state.xp += foe.isBoss ? 90 : 25;
+      if (state.xp >= state.level * 100) {
+        state.xp -= state.level * 100;
+        state.level += 1;
+        state.maxHp += 18; state.maxMp += 10; state.dmg += 5;
+        state.hp = state.maxHp; state.mp = state.maxMp;
+        showToast(`Nv. ${state.level}! Poder ampliado.`);
+      }
+
+      const mesh = createStylizedUnit({
+        bodyColor: foe.isBoss ? 0xc084fc : 0x2dd4bf,
+        accentColor: foe.isBoss ? 0xfde047 : 0x99f6e4,
+        scale: foe.isBoss ? 1.25 : 0.7,
+        isSoul: true,
+      });
+      mesh.position.copy(foe.mesh.position);
+      scene.add(mesh);
+      state.remnants.push({
+        name: foe.name, isBoss: foe.isBoss, floor: state.dungeonFloor,
+        dmg: foe.isBoss ? state.dmg * 1.45 : state.dmg * 0.7, mesh,
+      });
+      while (state.remnants.length > 8) {
+        const old = state.remnants.shift();
+        if (old?.mesh) scene.remove(old.mesh);
+      }
+
+      scene.remove(foe.mesh);
+      state.foes.splice(index, 1);
+
+      if (state.foes.length === 0 && state.zone !== 'SANCTUARY') {
+        state.dungeonFloor += 1;
+        showToast(`Andar ${state.dungeonFloor}! Novo chefe desperto.`);
+        spawnFloorWave();
+        saveGame();
+      }
+    }
+
+    function absorbSoul() {
+      let bestIdx = -1, bestDist = 7.5;
+      state.remnants.forEach((r, idx) => {
+        const d = r.mesh.position.distanceTo(playerMesh.position);
+        if (d < bestDist) { bestDist = d; bestIdx = idx; }
+      });
+      if (bestIdx === -1) return showToast('Aproxime-se de uma alma/resto (E).');
+      const rem = state.remnants.splice(bestIdx, 1)[0];
+      scene.remove(rem.mesh);
+      state.vaultEchoes.push({ name: rem.name, isBoss: rem.isBoss, floor: rem.floor, dmg: rem.dmg });
+      rebuildEchoes();
+      saveGame();
+      updateHUD();
+      showToast(rem.isBoss ? `Alma de Chefe absorvida: ${rem.name}!` : `Sombra absorvida: ${rem.name}.`);
+    }
+
+    function usePotion() {
+      const now = performance.now();
+      if (now - state.lastPotionAt < 3500 || state.hp >= state.maxHp) return;
+      state.lastPotionAt = now;
+      state.hp = Math.min(state.maxHp, state.hp + Math.round(state.maxHp * 0.45));
+      spawnEffect(playerMesh.position.x, playerMesh.position.z, 0x34d399, 2.4);
+      showToast('Poção automática aplicada.');
+    }
+
+    function updateHUD() {
+      if (!state.arch) return;
+      const souls = state.vaultEchoes.filter(e => e.isBoss).length;
+      const boss = state.foes.find(f => f.isBoss);
+      setText('player-title', `${state.arch.name} — Nv. ${state.level}`);
+      setText('floor-label', `ANDAR ${state.dungeonFloor}`);
+      const hpBar = document.getElementById('hp-bar');
+      const mpBar = document.getElementById('mp-bar');
+      if (hpBar) hpBar.style.width = `${Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100))}%`;
+      if (mpBar) mpBar.style.width = `${Math.max(0, Math.min(100, (state.mp / state.maxMp) * 100))}%`;
+      setText('hp-text', `HP ${Math.ceil(state.hp)}/${state.maxHp}`);
+      setText('mp-text', `MP ${Math.ceil(state.mp)}/${state.maxMp}`);
+      setText('zone-label', (ZONE_THEMES[state.zone] || ZONE_THEMES.SANCTUARY).name);
+      setText('score-text', `Pontos: ${state.score}`);
+      setText('echo-count-text', `Ativos: ${activeEchoes.length}/${state.maxActiveEchoes} | Cofre: ${state.vaultEchoes.length}`);
+      setText('soul-count-text', `Almas: ${souls}`);
+      setText('boss-info', boss ? `Chefe: ${boss.name} (Nv.${boss.lv}) — HP ${Math.ceil(boss.hp)}` : 'Limpe a sala para o próximo chefe.');
+
+      const nearSoul = state.remnants.some(r => r.mesh.position.distanceTo(playerMesh.position) < 7.5);
+      const floatBtn = document.getElementById('btn-absorb-float');
+      if (floatBtn) floatBtn.style.display = nearSoul ? 'block' : 'none';
+
+      const flags = [
+        ['btn-auto-walk', 'pill-1', state.autoWalk],
+        ['btn-auto-skill', 'pill-2', state.autoSkill],
+        ['btn-auto-potion', 'pill-3', state.autoPotion],
+      ];
+      flags.forEach(([b, p, on]) => {
+        document.getElementById(b)?.classList.toggle('active', on);
+        document.getElementById(p)?.classList.toggle('auto-on', on);
+      });
+    }
+
+    document.querySelectorAll('.arch-card').forEach(card => {
+      card.addEventListener('click', () => enterArenaWithArchetype(card.dataset.arch));
+    });
+    document.getElementById('btn-auto-walk')?.addEventListener('click', () => toggleAuto('walk'));
+    document.getElementById('btn-auto-skill')?.addEventListener('click', () => toggleAuto('skill'));
+    document.getElementById('btn-auto-potion')?.addEventListener('click', () => toggleAuto('potion'));
+    document.getElementById('btn-cycle-zone')?.addEventListener('click', cycleZone);
+    document.getElementById('btn-reset-save')?.addEventListener('click', resetSave);
+    document.getElementById('btn-absorb-float')?.addEventListener('click', absorbSoul);
+
+    window.selectArchetype = enterArenaWithArchetype;
+    window.toggleAuto = toggleAuto;
+    window.cycleZone = cycleZone;
+    window.resetSave = resetSave;
+    window.absorbSoul = absorbSoul;
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === ' ') { e.preventDefault(); doAttack(); }
+      if (k === 'q') doSkillAoE();
+      if (k === 'e') absorbSoul();
+      if (k === 'r') rebuildEchoes();
+      if (k === '1') toggleAuto('walk');
+      if (k === '2') toggleAuto('skill');
+      if (k === '3') toggleAuto('potion');
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    function animate(time) {
+      requestAnimationFrame(animate);
+      const now = performance.now();
+
+      if (state.arch) {
+        state.mp = Math.min(state.maxMp, state.mp + 0.08);
+        let vx = 0, vz = 0;
+        if (keys['w'] || keys['arrowup']) vz -= 1;
+        if (keys['s'] || keys['arrowdown']) vz += 1;
+        if (keys['a'] || keys['arrowleft']) vx -= 1;
+        if (keys['d'] || keys['arrowright']) vx += 1;
+
+        if (vx === 0 && vz === 0 && state.autoWalk && state.foes.length) {
+          const target = state.foes.find(f => f.isBoss) || state.foes[0];
+          const dx = target.mesh.position.x - playerMesh.position.x;
+          const dz = target.mesh.position.z - playerMesh.position.z;
+          const d = Math.hypot(dx, dz) || 1;
+          if (d > 3.2) { vx = dx / d; vz = dz / d; }
+        }
+        if (vx || vz) {
+          const len = Math.hypot(vx, vz) || 1;
+          playerMesh.position.x = THREE.MathUtils.clamp(playerMesh.position.x + (vx / len) * 0.12, -11, 11);
+          playerMesh.position.z = THREE.MathUtils.clamp(playerMesh.position.z + (vz / len) * 0.12, -11, 11);
+          playerMesh.rotation.y = Math.atan2(vx, vz);
+        }
+
+        if (state.autoPotion && state.hp <= state.maxHp * 0.45) usePotion();
+        if (state.autoSkill && state.foes.length && now - state.lastSkillAt > 2400 && state.mp >= 22) {
+          state.lastSkillAt = now;
+          doSkillAoE();
+        }
+        if (time - lastAttackTick > 900) {
+          lastAttackTick = time;
+          if (state.foes.length && playerMesh.position.distanceTo(state.foes[0].mesh.position) < 6) doAttack();
+        }
