@@ -8,165 +8,91 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
     body { background: #050913; color: #e2e8f0; overflow: hidden; }
     canvas { display: block; }
-
-    #archetype-screen {
-      position: fixed; inset: 0; background: radial-gradient(circle at center, #0e1a33 0%, #04070f 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 30; padding: 20px;
-    }
-    #archetype-screen h1 {
-      color: #38bdf8; font-size: 2.1rem; letter-spacing: 4px; text-shadow: 0 0 18px rgba(56, 189, 248, 0.55); margin-bottom: 8px;
-    }
+    #archetype-screen { position: fixed; inset: 0; background: radial-gradient(circle at center, #0e1a33 0%, #04070f 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 30; padding: 20px; }
+    #archetype-screen h1 { color: #38bdf8; font-size: 2.1rem; letter-spacing: 4px; text-shadow: 0 0 18px rgba(56, 189, 248, 0.55); margin-bottom: 8px; }
     #archetype-screen p.subtitle { color: #94a3b8; font-size: 0.95rem; margin-bottom: 26px; text-align: center; max-width: 760px; }
     .archetype-grid { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 1060px; }
-    .archetype-card {
-      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px;
-      width: 190px; padding: 18px 14px; text-align: center; cursor: pointer; transition: 0.2s;
-    }
-    .archetype-card:hover { transform: translateY(-4px); border-color: #38bdf8; box-shadow: 0 0 20px rgba(56, 189, 248, 0.3); }
+    .archetype-card { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; width: 190px; padding: 18px 14px; text-align: center; cursor: pointer; transition: 0.2s; }
+    .archetype-card:hover { transform: translateY(-4px); border-color: #38bdf8; }
     .archetype-card h3 { color: #38bdf8; font-size: 1.02rem; margin-bottom: 10px; }
     .archetype-card p { font-size: 0.8rem; color: #cbd5e1; line-height: 1.5; }
-
-    .hud-box {
-      position: fixed; background: rgba(8, 14, 28, 0.88); border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 10px; padding: 12px 16px; box-shadow: 0 0 15px rgba(2, 132, 199, 0.2); z-index: 10;
-    }
+    .hud-box { position: fixed; background: rgba(8, 14, 28, 0.88); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 12px 16px; z-index: 10; }
     #player-hud { top: 16px; left: 16px; width: 330px; }
     .hud-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; gap: 8px; }
     #zone-label { color: #38bdf8; white-space: nowrap; }
     .bar-wrap { background: #1e293b; height: 9px; border-radius: 5px; overflow: hidden; margin-bottom: 6px; }
-    #hp-bar { background: #ef4444; height: 100%; width: 100%; transition: width 0.15s; }
-    #mp-bar { background: #0ea5e9; height: 100%; width: 100%; transition: width 0.15s; }
-    .hud-stats { display: flex; justify-content: space-between; font-size: 0.78rem; color: #cbd5e1; margin-top: 6px; }
-    .stance-tag { margin-top: 6px; font-size: 0.76rem; color: #bae6fd; display: flex; justify-content: space-between; }
-    .echo-pill {
-      margin-top: 8px; padding: 6px 10px; background: rgba(20, 184, 166, 0.16);
-      border: 1px solid rgba(45, 212, 191, 0.5); border-radius: 6px; font-size: 0.8rem;
-      color: #ccfbf1; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
-    }
-    .echo-pill:hover { background: rgba(20, 184, 166, 0.28); }
-
+    #hp-bar { background: #ef4444; height: 100%; width: 100%; }
+    #mp-bar { background: #0ea5e9; height: 100%; width: 100%; }
+    .hud-stats, .stance-tag { display: flex; justify-content: space-between; font-size: 0.78rem; color: #cbd5e1; margin-top: 6px; }
+    .echo-pill { margin-top: 8px; padding: 6px 10px; background: rgba(20, 184, 166, 0.16); border: 1px solid rgba(45, 212, 191, 0.5); border-radius: 6px; font-size: 0.8rem; color: #ccfbf1; display: flex; justify-content: space-between; cursor: pointer; }
     #system-hud { top: 16px; right: 16px; width: 305px; }
-    #system-hud h4 { color: #38bdf8; font-size: 0.88rem; letter-spacing: 1px; margin-bottom: 8px; }
-    #quest-text { font-size: 0.84rem; color: #e2e8f0; margin-bottom: 8px; line-height: 1.4; }
-    .sys-btn {
-      width: 100%; padding: 8px; margin-top: 6px; background: rgba(14, 165, 233, 0.2);
-      border: 1px solid #38bdf8; color: #e0f2fe; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.82rem;
-    }
-    .sys-btn:hover { background: rgba(14, 165, 233, 0.4); }
+    #system-hud h4, #ranking-hud h4 { color: #38bdf8; font-size: 0.88rem; margin-bottom: 8px; }
+    #ranking-hud h4 { color: #facc15; }
+    #quest-text { font-size: 0.84rem; margin-bottom: 8px; }
+    .sys-btn { width: 100%; padding: 8px; margin-top: 6px; background: rgba(14, 165, 233, 0.2); border: 1px solid #38bdf8; color: #e0f2fe; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
     .sys-btn.danger { border-color: #f87171; background: rgba(239, 68, 68, 0.15); color: #fecaca; }
     .sys-btn.hidden { display: none; }
-
     #ranking-hud { bottom: 92px; right: 16px; width: 255px; font-size: 0.8rem; }
-    #ranking-hud h4 { color: #facc15; margin-bottom: 6px; font-size: 0.82rem; }
-
-    #controls-hud {
-      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; z-index: 10; width: 96%; max-width: 1020px;
-    }
-    .key-card {
-      background: rgba(8, 14, 28, 0.88); border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 8px; padding: 6px 10px; text-align: center; min-width: 106px;
-    }
+    #controls-hud { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; z-index: 10; width: 96%; max-width: 1020px; }
+    .key-card { background: rgba(8, 14, 28, 0.88); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 8px; padding: 6px 10px; text-align: center; min-width: 106px; }
     .key-card strong { display: block; font-size: 0.78rem; color: #f8fafc; }
     .key-card span { font-size: 0.69rem; color: #94a3b8; }
     .key-card.echo-key { border-color: rgba(45, 212, 191, 0.65); }
     .key-card.echo-key strong { color: #5eead4; }
-
-    #toast {
-      position: fixed; top: 120px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94); border: 1px solid #2dd4bf; color: #f0fdfa;
-      padding: 8px 18px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
-      opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 20;
-    }
-
-    #legion-modal {
-      position: fixed; inset: 0; background: rgba(3, 6, 15, 0.8);
-      display: none; align-items: center; justify-content: center; z-index: 25;
-    }
+    #toast { position: fixed; top: 120px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.94); border: 1px solid #2dd4bf; color: #f0fdfa; padding: 8px 18px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 20; }
+    #legion-modal { position: fixed; inset: 0; background: rgba(3, 6, 15, 0.8); display: none; align-items: center; justify-content: center; z-index: 25; }
     #legion-modal.open { display: flex; }
-    .legion-panel {
-      background: #0b1326; border: 1px solid #2dd4bf; border-radius: 12px;
-      width: 475px; max-width: 94vw; padding: 20px; box-shadow: 0 0 30px rgba(20, 184, 166, 0.3);
-    }
-    .legion-panel h3 { color: #5eead4; margin-bottom: 4px; letter-spacing: 1px; }
+    .legion-panel { background: #0b1326; border: 1px solid #2dd4bf; border-radius: 12px; width: 475px; max-width: 94vw; padding: 20px; }
+    .legion-panel h3 { color: #5eead4; margin-bottom: 4px; }
     .legion-panel p.desc { font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px; }
     #echo-list { max-height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-    .echo-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 9px 12px; border-radius: 8px; font-size: 0.83rem;
-    }
+    .echo-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.25); padding: 9px 12px; border-radius: 8px; font-size: 0.83rem; }
     .echo-item.selected { border-color: #2dd4bf; background: rgba(13, 148, 136, 0.22); }
-    .promote-btn {
-      padding: 4px 8px; border-radius: 6px; border: 1px solid #5eead4;
-      background: rgba(15, 118, 110, 0.4); color: #f0fdfa; font-size: 0.74rem; cursor: pointer;
-    }
-    .promote-btn:hover { background: rgba(20, 184, 166, 0.6); }
+    .promote-btn { padding: 4px 8px; border-radius: 6px; border: 1px solid #5eead4; background: rgba(15, 118, 110, 0.4); color: #f0fdfa; font-size: 0.74rem; cursor: pointer; }
     .legion-actions { display: flex; gap: 8px; }
   </style>
 </head>
 <body>
-
   <div id="archetype-screen">
     <h1>[ DESPERTAR ]</h1>
-    <p class="subtitle">Escolha seu arquétipo. Capture Ecos com <b>E</b>, convoque ou recolha com <b>R</b>, gerencie e ascenda com <b>TAB</b>, esquive com <b>Shift</b>, alterne postura com <b>F</b> e dispare Onda de Vácuo com <b>X</b>.</p>
+    <p class="subtitle">Escolha seu arquétipo. Capture Ecos com <b>E</b>, convoque com <b>R</b>, Legião em <b>TAB</b>, esquiva em <b>Shift</b>, postura em <b>F</b> e Onda de Vácuo em <b>X</b>.</p>
     <div class="archetype-grid" id="archetype-grid"></div>
   </div>
-
   <div id="player-hud" class="hud-box" style="display:none;">
-    <div class="hud-header">
-      <span id="player-title">Lâmina Oculta — Nv. 1</span>
-      <span id="zone-label">SANTUÁRIO</span>
-    </div>
-    <div class="bar-wrap"><div id="hp-bar"></div></div>
-    <div class="bar-wrap"><div id="mp-bar"></div></div>
-    <div class="hud-stats">
-      <span id="hp-text">HP: 105/105</span>
-      <span id="mp-text">MP: 80/80</span>
-      <span id="score-text">Pontos: 0</span>
-    </div>
-    <div class="stance-tag">
-      <span id="stance-text">Postura: Fluxo Ágil (F)</span>
-      <span id="rank-seeker-text">Patente V</span>
-    </div>
-    <div class="echo-pill" id="echo-hud-btn" title="Clique ou aperte TAB para gerenciar sua Legião de Ecos">
-      <span id="echo-count-text">Ativos: 0/3 | Cofre: 0</span>
-      <span>[TAB] Legião</span>
-    </div>
+    <div class="hud-header"><span id="player-title">Lâmina Oculta — Nv. 1</span><span id="zone-label">SANTUÁRIO</span></div>
+    <div class="bar-wrap"><div id="hp-bar"></div></div><div class="bar-wrap"><div id="mp-bar"></div></div>
+    <div class="hud-stats"><span id="hp-text">HP: 105/105</span><span id="mp-text">MP: 80/80</span><span id="score-text">Pontos: 0</span></div>
+    <div class="stance-tag"><span id="stance-text">Postura: Fluxo Ágil (F)</span><span id="rank-seeker-text">Patente V</span></div>
+    <div class="echo-pill" id="echo-hud-btn"><span id="echo-count-text">Ativos: 0/3 | Cofre: 0</span><span>[TAB] Legião</span></div>
   </div>
-
   <div id="system-hud" class="hud-box" style="display:none;">
     <h4>[ REGISTRO DO NÚCLEO ]</h4>
-    <div id="quest-text">Contrato: Purifique 3 criaturas nas Fendas (0/3)</div>
+    <div id="quest-text">Contrato: Purifique 3 criaturas (0/3)</div>
     <button id="claim-btn" class="sys-btn hidden">Coletar Bênção (+1 Nv. & +1 Vaga)</button>
     <button id="sanctuary-btn" class="sys-btn hidden">Retornar ao Santuário</button>
     <button id="reset-save-btn" class="sys-btn danger">Limpar Registro Local</button>
   </div>
-
   <div id="ranking-hud" class="hud-box" style="display:none;">
     <h4>🏆 ÍNDICE DE DESPERTOS</h4>
     <div id="ranking-info">#1 Iniciado — 0 pts</div>
-    <div id="portal-hint" style="margin-top:6px;color:#94a3b8;font-size:0.74rem;">Azul: Fenda Menor | Âmbar (Nv. 3+): Fenda Profunda</div>
+    <div style="margin-top:6px;color:#94a3b8;font-size:0.74rem;">Azul: Fenda Menor | Âmbar (Nv. 3+): Fenda Profunda</div>
   </div>
-
   <div id="toast"></div>
-
   <div id="controls-hud" style="display:none;">
     <div class="key-card"><strong>WASD / Setas</strong><span>Mover</span></div>
     <div class="key-card"><strong>Shift</strong><span>Passo Fantasma</span></div>
     <div class="key-card"><strong>Espaço / Clique</strong><span>Ataque Básico</span></div>
-    <div class="key-card"><strong>Q</strong><span>Golpe de Éter (25 MP)</span></div>
-    <div class="key-card echo-key"><strong>X</strong><span>Onda de Vácuo (30 MP)</span></div>
+    <div class="key-card"><strong>Q</strong><span>Golpe de Éter</span></div>
+    <div class="key-card echo-key"><strong>X</strong><span>Onda de Vácuo</span></div>
     <div class="key-card echo-key"><strong>F</strong><span>Regra do Núcleo</span></div>
-    <div class="key-card echo-key"><strong>E</strong><span>Ressonância (Cofre)</span></div>
-    <div class="key-card echo-key"><strong>R</strong><span>Convocar / Recolher</span></div>
-    <div class="key-card echo-key"><strong>TAB</strong><span>Legião & Patente</span></div>
+    <div class="key-card echo-key"><strong>E</strong><span>Ressonância</span></div>
+    <div class="key-card echo-key"><strong>R</strong><span>Convocar</span></div>
+    <div class="key-card echo-key"><strong>TAB</strong><span>Legião</span></div>
   </div>
-
   <div id="legion-modal">
     <div class="legion-panel">
       <h3>[ LEGIÃO DE ECOS ]</h3>
-      <p class="desc" id="legion-cap-desc">Marque Ecos para R e ascenda patentes gastando 600 pts.</p>
+      <p class="desc" id="legion-cap-desc">Marque Ecos para R e ascenda por 600 pts.</p>
       <div id="echo-list"></div>
       <div class="legion-actions">
         <button id="toggle-summon-modal-btn" class="sys-btn">Convocar / Recolher (R)</button>
@@ -174,13 +100,9 @@
       </div>
     </div>
   </div>
-
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
-    const SAVE_KEY = 'despertar_alpha_04_save';
-    const TIER_ORDER = ['V', 'IV', 'III', 'II', 'I', 'Ω'];
-    const TIER_SCALE = { V: 0.88, IV: 1.04, III: 1.16, II: 1.28, I: 1.4, Ω: 1.55 };
-
+    const SAVE_KEY = 'despertar_alpha_04_save', TIER_ORDER = ['V', 'IV', 'III', 'II', 'I', 'Ω'], TIER_SCALE = { V: 0.88, IV: 1.04, III: 1.16, II: 1.28, I: 1.4, Ω: 1.55 };
     const ARCHETYPES = [
       { id: 'bastion', name: 'Bastião de Ferro', hp: 160, mp: 50, dmg: 24, speed: 0.14, range: 2.7, special: 'Quebra-Placa', color: 0x3b82f6 },
       { id: 'blade', name: 'Lâmina Oculta', hp: 105, mp: 80, dmg: 32, speed: 0.21, range: 2.5, special: 'Fissura Silenciosa', color: 0x6366f1 },
@@ -188,167 +110,35 @@
       { id: 'weaver', name: 'Tecelão de Éter', hp: 95, mp: 140, dmg: 36, speed: 0.15, range: 8.5, special: 'Detonação Prismática', color: 0x06b6d4 },
       { id: 'dawn', name: 'Voz da Aurora', hp: 130, mp: 120, dmg: 20, speed: 0.16, range: 5.5, special: 'Pulso Restaurador', color: 0xf59e0b }
     ];
-
-    const state = {
-      started: false,
-      arch: null,
-      level: 1,
-      hp: 100, maxHp: 100,
-      mp: 80, maxMp: 80,
-      dmg: 25,
-      score: 0,
-      zone: 'SANCTUARY',
-      questKills: 0,
-      questTarget: 3,
-      questCompleted: false,
-      maxActiveEchoes: 3,
-      legionActive: false,
-      severeDomain: false,
-      dashUntil: 0,
-      dashCooldownUntil: 0,
-      stunUntil: 0,
-      vaultEchoes: [],
-      foes: [],
-      remnants: [],
-      pulseRing: null,
-      keys: {}
-    };
-
-    function getSeekerTier() {
-      if (state.level >= 10) return 'Ω';
-      if (state.level >= 7) return 'I';
-      if (state.level >= 5) return 'II';
-      if (state.level >= 3) return 'III';
-      if (state.level >= 2) return 'IV';
-      return 'V';
+    const state = { started: false, arch: null, level: 1, hp: 100, maxHp: 100, mp: 80, maxMp: 80, dmg: 25, score: 0, zone: 'SANCTUARY', questKills: 0, questTarget: 3, questCompleted: false, maxActiveEchoes: 3, legionActive: false, severeDomain: false, dashUntil: 0, dashCooldownUntil: 0, stunUntil: 0, vaultEchoes: [], foes: [], remnants: [], pulseRing: null, keys: {} };
+    const getSeekerTier = () => state.level >= 10 ? 'Ω' : state.level >= 7 ? 'I' : state.level >= 5 ? 'II' : state.level >= 3 ? 'III' : state.level >= 2 ? 'IV' : 'V';
+    const saveProgress = () => { if (!state.arch) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify({ archId: state.arch.id, level: state.level, score: state.score, maxActiveEchoes: state.maxActiveEchoes, questKills: state.questKills, questCompleted: state.questCompleted, severeDomain: state.severeDomain, vaultEchoes: state.vaultEchoes.map(e => ({ id: e.id, name: e.name, tier: e.tier, dmg: e.dmg, selected: e.selected })) })); } catch (_) {} };
+    const loadProgress = () => { try { const r = localStorage.getItem(SAVE_KEY); return r ? JSON.parse(r) : null; } catch (_) { return null; } };
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x060c1b); scene.fog = new THREE.FogExp2(0x060c1b, 0.022);
+    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200); camera.position.set(0, 15, 16); camera.lookAt(0, 0, 0);
+    const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); document.body.appendChild(renderer.domElement);
+    scene.add(new THREE.AmbientLight(0x94a3b8, 1.2)); const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.4); dirLight.position.set(10, 20, 10); scene.add(dirLight, new THREE.GridHelper(60, 30, 0x1e3a8a, 0x0f172a));
+    function createHumanoidMesh({ color, emissive = 0, emissiveIntensity = 0, scale = 1, isBeast = false }) {
+      const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity, roughness: 0.55 }), acc = new THREE.MeshStandardMaterial({ color: emissive ? 0x5eead4 : 0xe2e8f0, emissive: emissive || 0, emissiveIntensity: emissive ? emissiveIntensity * 0.85 : 0 });
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.42), mat); torso.position.y = isBeast ? 0.62 : 1.02;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.46), acc); head.position.set(0, isBeast ? 1.02 : 1.62, isBeast ? 0.25 : 0);
+      const armGeo = new THREE.BoxGeometry(0.22, 0.62, 0.24), lArm = new THREE.Mesh(armGeo, mat), rArm = new THREE.Mesh(armGeo, mat); lArm.position.set(-0.52, isBeast ? 0.55 : 1.0, 0); rArm.position.set(0.52, isBeast ? 0.55 : 1.0, 0);
+      const legGeo = new THREE.BoxGeometry(0.25, 0.65, 0.28), leftLeg = new THREE.Mesh(legGeo, mat), rightLeg = new THREE.Mesh(legGeo, mat); leftLeg.position.set(-0.2, 0.32, 0); rightLeg.position.set(0.2, 0.32, 0);
+      g.add(torso, head, lArm, rArm, leftLeg, rightLeg); g.userData = { leftLeg, rightLeg, phase: Math.random() * 6.28 }; g.scale.setScalar(scale); return g;
     }
-
-    function saveProgress() {
-      if (!state.arch) return;
-      const payload = {
-        archId: state.arch.id,
-        level: state.level,
-        score: state.score,
-        maxActiveEchoes: state.maxActiveEchoes,
-        questKills: state.questKills,
-        questCompleted: state.questCompleted,
-        severeDomain: state.severeDomain,
-        vaultEchoes: state.vaultEchoes.map(e => ({
-          id: e.id, name: e.name, tier: e.tier, dmg: e.dmg, selected: e.selected
-        }))
-      };
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(payload)); } catch (_) {}
-    }
-
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (_) { return null; }
-    }
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x060c1b);
-    scene.fog = new THREE.FogExp2(0x060c1b, 0.022);
-
-    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
-    camera.position.set(0, 15, 16);
-    camera.lookAt(0, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    document.body.appendChild(renderer.domElement);
-
-    scene.add(new THREE.AmbientLight(0x94a3b8, 1.2));
-    const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.4);
-    dirLight.position.set(10, 20, 10);
-    scene.add(dirLight);
-    scene.add(new THREE.GridHelper(60, 30, 0x1e3a8a, 0x0f172a));
-
-    function createHumanoidMesh({ color, emissive = 0x000000, emissiveIntensity = 0, scale = 1, isBeast = false }) {
-      const group = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity, roughness: 0.55 });
-      const accentMat = new THREE.MeshStandardMaterial({
-        color: emissive ? 0x5eead4 : 0xe2e8f0,
-        emissive: emissive || 0x000000,
-        emissiveIntensity: emissive ? emissiveIntensity * 0.85 : 0
-      });
-
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.42), mat);
-      torso.position.y = isBeast ? 0.62 : 1.02;
-      group.add(torso);
-
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.46), accentMat);
-      head.position.set(0, isBeast ? 1.02 : 1.62, isBeast ? 0.25 : 0);
-      group.add(head);
-
-      const armGeo = new THREE.BoxGeometry(0.22, 0.62, 0.24);
-      const leftArm = new THREE.Mesh(armGeo, mat);
-      leftArm.position.set(-0.52, isBeast ? 0.55 : 1.0, 0);
-      const rightArm = new THREE.Mesh(armGeo, mat);
-      rightArm.position.set(0.52, isBeast ? 0.55 : 1.0, 0);
-      group.add(leftArm, rightArm);
-
-      const legGeo = new THREE.BoxGeometry(0.25, 0.65, 0.28);
-      const leftLeg = new THREE.Mesh(legGeo, mat);
-      leftLeg.position.set(-0.2, 0.32, 0);
-      const rightLeg = new THREE.Mesh(legGeo, mat);
-      rightLeg.position.set(0.2, 0.32, 0);
-      group.add(leftLeg, rightLeg);
-
-      group.userData = { leftLeg, rightLeg, phase: Math.random() * Math.PI * 2 };
-      group.scale.setScalar(scale);
-      return group;
-    }
-
-    function animateWalk(group, time, speedFactor = 1) {
-      const u = group.userData;
-      if (!u || !u.leftLeg) return;
-      const swing = Math.sin(time * 0.012 * speedFactor + u.phase) * 0.45;
-      u.leftLeg.rotation.x = swing;
-      u.rightLeg.rotation.x = -swing;
-    }
-
-    function setMeshHighlight(group, hex) {
-      group.traverse((child) => {
-        if (child.isMesh && child.material && child.material.emissive) child.material.emissive.setHex(hex);
-      });
-    }
-
-    const playerMesh = createHumanoidMesh({ color: 0x6366f1, scale: 1.05 });
-    scene.add(playerMesh);
-
-    const portalsGroup = new THREE.Group();
-    scene.add(portalsGroup);
-    function createPortal(x, z, color) {
-      const mesh = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.18, 12, 32), new THREE.MeshBasicMaterial({ color }));
-      mesh.position.set(x, 2.2, z);
-      portalsGroup.add(mesh);
-      return mesh;
-    }
-    const riftMinor = createPortal(-5.5, -7, 0x38bdf8);
-    const riftDeep = createPortal(0, -8, 0xf59e0b);
-    createPortal(5.5, -7, 0x334155);
-
+    const animateWalk = (g, t, s = 1) => { const u = g.userData; if (!u?.leftLeg) return; const w = Math.sin(t * 0.012 * s + u.phase) * 0.45; u.leftLeg.rotation.x = w; u.rightLeg.rotation.x = -w; };
+    const setMeshHighlight = (g, hex) => g.traverse(c => { if (c.isMesh && c.material?.emissive) c.material.emissive.setHex(hex); });
+    const playerMesh = createHumanoidMesh({ color: 0x6366f1, scale: 1.05 }); scene.add(playerMesh);
+    const portalsGroup = new THREE.Group(); scene.add(portalsGroup);
+    const createPortal = (x, z, color) => { const m = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.18, 12, 32), new THREE.MeshBasicMaterial({ color })); m.position.set(x, 2.2, z); portalsGroup.add(m); return m; };
+    const riftMinor = createPortal(-5.5, -7, 0x38bdf8), riftDeep = createPortal(0, -8, 0xf59e0b); createPortal(5.5, -7, 0x334155);
     let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.opacity = '1';
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2300);
-    }
-
-    function updatePortalColors() {
-      riftDeep.material.color.setHex(state.level >= 3 ? 0xf59e0b : 0x334155);
-    }
-
-    function updateHUD() {
+    const showToast = (msg) => { const el = document.getElementById('toast'); el.textContent = msg; el.style.opacity = '1'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2300); };
+    const updateHUD = () => {
       if (!state.arch) return;
-      const zoneNames = { SANCTUARY: 'SANTUÁRIO', RIFT_MINOR: 'FENDA MENOR', RIFT_DEEP: 'FENDA PROFUNDA' };
+      const names = { SANCTUARY: 'SANTUÁRIO', RIFT_MINOR: 'FENDA MENOR', RIFT_DEEP: 'FENDA PROFUNDA' };
       document.getElementById('player-title').textContent = `${state.arch.name} — Nv. ${state.level}`;
-      document.getElementById('zone-label').textContent = zoneNames[state.zone];
+      document.getElementById('zone-label').textContent = names[state.zone];
       document.getElementById('hp-bar').style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
       document.getElementById('mp-bar').style.width = `${Math.max(0, (state.mp / state.maxMp) * 100)}%`;
       document.getElementById('hp-text').textContent = `HP: ${Math.ceil(state.hp)}/${state.maxHp}`;
@@ -356,328 +146,137 @@
       document.getElementById('score-text').textContent = `Pontos: ${state.score}`;
       document.getElementById('stance-text').textContent = state.severeDomain ? 'Postura: Domínio Severo (+30%)' : 'Postura: Fluxo Ágil (+Vel.)';
       document.getElementById('rank-seeker-text').textContent = `Patente ${getSeekerTier()}`;
-
-      const activeCount = state.legionActive ? state.vaultEchoes.filter(e => e.selected).length : 0;
-      document.getElementById('echo-count-text').textContent =
-        `Ativos: ${activeCount}/${state.maxActiveEchoes} | Cofre: ${state.vaultEchoes.length}`;
+      const active = state.legionActive ? state.vaultEchoes.filter(e => e.selected).length : 0;
+      document.getElementById('echo-count-text').textContent = `Ativos: ${active}/${state.maxActiveEchoes} | Cofre: ${state.vaultEchoes.length}`;
       document.getElementById('ranking-info').textContent = `#1 ${state.arch.name} — ${state.score} pts`;
-
-      document.getElementById('quest-text').textContent =
-        `Contrato: Purifique ${state.questTarget} criaturas (${Math.min(state.questKills, state.questTarget)}/${state.questTarget})`;
+      document.getElementById('quest-text').textContent = `Contrato: Purifique ${state.questTarget} criaturas (${Math.min(state.questKills, state.questTarget)}/${state.questTarget})`;
       document.getElementById('claim-btn').classList.toggle('hidden', !state.questCompleted);
       document.getElementById('sanctuary-btn').classList.toggle('hidden', state.zone === 'SANCTUARY');
-      updatePortalColors();
-    }
-
-    function clearEntities() {
-      state.foes.forEach(f => scene.remove(f.mesh));
-      state.remnants.forEach(r => scene.remove(r.mesh));
-      state.foes = [];
-      state.remnants = [];
-    }
-
-    function syncEchoMeshes() {
+      riftDeep.material.color.setHex(state.level >= 3 ? 0xf59e0b : 0x334155);
+    };
+    const clearEntities = () => { state.foes.forEach(f => scene.remove(f.mesh)); state.remnants.forEach(r => scene.remove(r.mesh)); state.foes = []; state.remnants = []; };
+    const syncEchoMeshes = () => {
       const aura = state.severeDomain ? 0x0d9488 : 0x115e59;
-      state.vaultEchoes.forEach((ec) => {
+      state.vaultEchoes.forEach(ec => {
         if (state.legionActive && ec.selected) {
-          if (!ec.mesh) {
-            ec.mesh = createHumanoidMesh({
-              color: 0x14b8a6,
-              emissive: aura,
-              emissiveIntensity: state.severeDomain ? 1.0 : 0.7,
-              scale: TIER_SCALE[ec.tier] || 1,
-              isBeast: ec.name.includes('Fera') || ec.name.includes('Colosso')
-            });
-            ec.mesh.position.set(playerMesh.position.x + (Math.random() - 0.5) * 3, 0, playerMesh.position.z + (Math.random() - 0.5) * 3);
-            scene.add(ec.mesh);
-          } else {
-            setMeshHighlight(ec.mesh, aura);
-          }
-        } else if (ec.mesh) {
-          scene.remove(ec.mesh);
-          ec.mesh = null;
-        }
+          if (!ec.mesh) { ec.mesh = createHumanoidMesh({ color: 0x14b8a6, emissive: aura, emissiveIntensity: state.severeDomain ? 1 : 0.7, scale: TIER_SCALE[ec.tier] || 1, isBeast: ec.name.includes('Fera') || ec.name.includes('Colosso') }); ec.mesh.position.set(playerMesh.position.x + (Math.random() - 0.5) * 3, 0, playerMesh.position.z + (Math.random() - 0.5) * 3); scene.add(ec.mesh); }
+          else setMeshHighlight(ec.mesh, aura);
+        } else if (ec.mesh) { scene.remove(ec.mesh); ec.mesh = null; }
       });
       updateHUD();
-    }
-
-    function toggleLegion() {
-      if (state.vaultEchoes.length === 0) {
-        showToast('Cofre vazio. Purifique uma criatura e aperte E!');
-        return;
-      }
-      if (!state.legionActive && state.vaultEchoes.filter(e => e.selected).length === 0) {
-        showToast('Marque Ecos em TAB antes de convocar.');
-        return;
-      }
-      state.legionActive = !state.legionActive;
-      syncEchoMeshes();
-      showToast(state.legionActive ? 'Legião convocada!' : 'Ecos recolhidos ao cofre.');
-    }
-
-    function promoteEcho(echoId) {
-      const cost = 600;
-      const ec = state.vaultEchoes.find(e => e.id === echoId);
-      if (!ec) return;
-      const idx = TIER_ORDER.indexOf(ec.tier);
-      if (idx === -1 || idx >= TIER_ORDER.length - 1) {
-        showToast('Este Eco já atingiu a Patente Ω!');
-        return;
-      }
-      if (state.score < cost) {
-        showToast(`Pontos insuficientes (precisa de ${cost} pts).`);
-        return;
-      }
-      state.score -= cost;
-      ec.tier = TIER_ORDER[idx + 1];
-      ec.dmg = Math.round(ec.dmg * 1.35);
+    };
+    const toggleLegion = () => {
+      if (!state.vaultEchoes.length) return showToast('Cofre vazio. Use E após abater criaturas.');
+      if (!state.legionActive && !state.vaultEchoes.some(e => e.selected)) return showToast('Marque Ecos em TAB antes de convocar.');
+      state.legionActive = !state.legionActive; syncEchoMeshes(); showToast(state.legionActive ? 'Legião convocada!' : 'Ecos recolhidos.');
+    };
+    const promoteEcho = (id) => {
+      const ec = state.vaultEchoes.find(e => e.id === id); if (!ec) return;
+      const idx = TIER_ORDER.indexOf(ec.tier); if (idx < 0 || idx >= TIER_ORDER.length - 1) return showToast('Patente Ω máxima!');
+      if (state.score < 600) return showToast('Precisa de 600 pts.');
+      state.score -= 600; ec.tier = TIER_ORDER[idx + 1]; ec.dmg = Math.round(ec.dmg * 1.35);
       if (ec.mesh) { scene.remove(ec.mesh); ec.mesh = null; }
-      syncEchoMeshes();
-      renderLegionModal();
-      saveProgress();
-      showToast(`${ec.name} ascendeu para Patente ${ec.tier}!`);
-    }
-
-    function renderLegionModal() {
-      const listEl = document.getElementById('echo-list');
-      const selectedCount = state.vaultEchoes.filter(e => e.selected).length;
-      document.getElementById('legion-cap-desc').textContent =
-        `Ativos: ${selectedCount}/${state.maxActiveEchoes} | Cofre: ${state.vaultEchoes.length} | Ascensão: 600 pts`;
-
-      listEl.innerHTML = '';
-      if (state.vaultEchoes.length === 0) {
-        listEl.innerHTML = '<p style="color:#94a3b8;font-size:0.84rem;">Nenhum Eco no cofre. Entre numa Fenda e use E após abater criaturas.</p>';
-        return;
-      }
-
-      state.vaultEchoes.forEach((ec, idx) => {
-        const row = document.createElement('div');
-        row.className = `echo-item ${ec.selected ? 'selected' : ''}`;
-        const canPromote = TIER_ORDER.indexOf(ec.tier) < TIER_ORDER.length - 1;
-        row.innerHTML = `
-          <div>
-            <strong>#${idx + 1} ${ec.name}</strong>
-            <div style="font-size:0.75rem;color:#5eead4;">Patente ${ec.tier} • Dano: ${ec.dmg}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            ${canPromote ? `<button class="promote-btn" data-id="${ec.id}">Ascender</button>` : '<span style="font-size:0.72rem;color:#facc15;">MÁX</span>'}
-            <label style="cursor:pointer;display:flex;align-items:center;gap:4px;">
-              <input type="checkbox" ${ec.selected ? 'checked' : ''} />
-              <span>R</span>
-            </label>
-          </div>
-        `;
-        const promoBtn = row.querySelector('.promote-btn');
-        if (promoBtn) promoBtn.addEventListener('click', () => promoteEcho(ec.id));
-
-        const cb = row.querySelector('input');
-        cb.addEventListener('change', () => {
-          if (cb.checked) {
-            if (state.vaultEchoes.filter(e => e.selected).length >= state.maxActiveEchoes) {
-              cb.checked = false;
-              showToast(`Limite de ${state.maxActiveEchoes} Ecos ativos!`);
-              return;
-            }
-            ec.selected = true;
-          } else {
-            ec.selected = false;
-          }
-          renderLegionModal();
-          if (state.legionActive) syncEchoMeshes();
-          else updateHUD();
-          saveProgress();
-        });
-        listEl.appendChild(row);
+      syncEchoMeshes(); renderLegionModal(); saveProgress(); showToast(`${ec.name} ascendeu para ${ec.tier}!`);
+    };
+    const renderLegionModal = () => {
+      const list = document.getElementById('echo-list'), sel = state.vaultEchoes.filter(e => e.selected).length;
+      document.getElementById('legion-cap-desc').textContent = `Ativos: ${sel}/${state.maxActiveEchoes} | Cofre: ${state.vaultEchoes.length} | Ascensão: 600 pts`;
+      list.innerHTML = state.vaultEchoes.length ? '' : '<p style="color:#94a3b8;font-size:0.84rem;">Nenhum Eco no cofre.</p>';
+      state.vaultEchoes.forEach((ec, i) => {
+        const row = document.createElement('div'); row.className = `echo-item ${ec.selected ? 'selected' : ''}`;
+        const can = TIER_ORDER.indexOf(ec.tier) < TIER_ORDER.length - 1;
+        row.innerHTML = `<div><strong>#${i + 1} ${ec.name}</strong><div style="font-size:0.75rem;color:#5eead4;">Patente ${ec.tier} • Dano: ${ec.dmg}</div></div><div style="display:flex;align-items:center;gap:8px;">${can ? `<button class="promote-btn" data-id="${ec.id}">Ascender</button>` : '<span style="font-size:0.72rem;color:#facc15;">MÁX</span>'}<label><input type="checkbox" ${ec.selected ? 'checked' : ''} /> R</label></div>`;
+        row.querySelector('.promote-btn')?.addEventListener('click', () => promoteEcho(ec.id));
+        const cb = row.querySelector('input'); cb.addEventListener('change', () => { if (cb.checked && state.vaultEchoes.filter(e => e.selected).length >= state.maxActiveEchoes) { cb.checked = false; return showToast(`Limite de ${state.maxActiveEchoes} Ecos!`); } ec.selected = cb.checked; renderLegionModal(); state.legionActive ? syncEchoMeshes() : updateHUD(); saveProgress(); });
+        list.appendChild(row);
       });
-    }
-
-    function toggleLegionModal() {
-      const modal = document.getElementById('legion-modal');
-      const willOpen = !modal.classList.contains('open');
-      if (willOpen) renderLegionModal();
-      modal.classList.toggle('open', willOpen);
-    }
-
-    function enterZone(zoneName) {
-      clearEntities();
-      state.zone = zoneName;
-      playerMesh.position.set(0, 0, 4);
-      state.legionActive = false;
-      syncEchoMeshes();
-
-      if (zoneName === 'SANCTUARY') {
-        portalsGroup.visible = true;
-        showToast('Santuário. Ecos guardados no cofre.');
-      } else {
-        portalsGroup.visible = false;
-        spawnWave(zoneName === 'RIFT_DEEP' ? 'DEEP' : 'MINOR');
-        showToast(`${zoneName === 'RIFT_DEEP' ? 'Fenda Profunda' : 'Fenda Menor'} aberta!`);
-      }
+    };
+    const toggleLegionModal = () => { const m = document.getElementById('legion-modal'), open = !m.classList.contains('open'); if (open) renderLegionModal(); m.classList.toggle('open', open); };const enterZone = (zoneName) => {
+      clearEntities(); state.zone = zoneName; playerMesh.position.set(0, 0, 4); state.legionActive = false; syncEchoMeshes();
+      if (zoneName === 'SANCTUARY') { portalsGroup.visible = true; showToast('Santuário. Ecos guardados no cofre.'); }
+      else { portalsGroup.visible = false; spawnWave(zoneName === 'RIFT_DEEP' ? 'DEEP' : 'MINOR'); showToast(`${zoneName === 'RIFT_DEEP' ? 'Fenda Profunda' : 'Fenda Menor'} aberta!`); }
       updateHUD();
-    }
-
-    function spawnWave(mode) {
+    };
+    const spawnWave = (mode) => {
       const isDeep = mode === 'DEEP';
-      const coords = [[-5, -4], [0, -6], [5, -4], [-3, -9], [3, -9]];
-      coords.forEach(([x, z], i) => {
+      [[-5, -4], [0, -6], [5, -4], [-3, -9], [3, -9]].forEach(([x, z], i) => {
         const isBoss = i === 3;
-        const mesh = createHumanoidMesh({
-          color: isDeep ? (isBoss ? 0xb45309 : 0xd97706) : (isBoss ? 0x991b1b : 0xdc2626),
-          scale: isBoss ? (isDeep ? 1.35 : 1.15) : (isDeep ? 1.05 : 0.92),
-          isBeast: isBoss
-        });
-        mesh.position.set(x, 0, z);
-        scene.add(mesh);
-        state.foes.push({
-          mesh,
-          name: isBoss ? (isDeep ? 'Colosso de Cinzas' : 'Fera de Ferro') : (isDeep ? 'Sentinela Quebrada' : 'Rastreador'),
-          tier: isBoss ? (isDeep ? 'II' : 'IV') : (isDeep ? 'III' : 'V'),
-          hp: isDeep ? (isBoss ? 170 : 110) : (isBoss ? 95 : 60),
-          dmg: isDeep ? (isBoss ? 20 : 13) : (isBoss ? 12 : 7)
-        });
+        const mesh = createHumanoidMesh({ color: isDeep ? (isBoss ? 0xb45309 : 0xd97706) : (isBoss ? 0x991b1b : 0xdc2626), scale: isBoss ? (isDeep ? 1.35 : 1.15) : (isDeep ? 1.05 : 0.92), isBeast: isBoss });
+        mesh.position.set(x, 0, z); scene.add(mesh);
+        state.foes.push({ mesh, name: isBoss ? (isDeep ? 'Colosso de Cinzas' : 'Fera de Ferro') : (isDeep ? 'Sentinela Quebrada' : 'Rastreador'), tier: isBoss ? (isDeep ? 'II' : 'IV') : (isDeep ? 'III' : 'V'), hp: isDeep ? (isBoss ? 170 : 110) : (isBoss ? 95 : 60), dmg: isDeep ? (isBoss ? 20 : 13) : (isBoss ? 12 : 7) });
       });
-    }
-
-    function getEffectiveDmg(mult = 1) {
-      return Math.round(state.dmg * mult * (state.severeDomain ? 1.3 : 1.0));
-    }
-
-    function performAttack(isSkill) {
+    };
+    const getEffectiveDmg = (mult = 1) => Math.round(state.dmg * mult * (state.severeDomain ? 1.3 : 1));
+    const performAttack = (isSkill) => {
       if (!state.started || state.zone === 'SANCTUARY') return;
       if (isSkill) {
-        if (state.mp < 25) { showToast('MP insuficiente (25 MP).'); return; }
+        if (state.mp < 25) return showToast('MP insuficiente (25 MP).');
         state.mp -= 25;
-        if (state.arch.id === 'dawn') {
-          state.hp = Math.min(state.maxHp, state.hp + 45);
-          showToast('Pulso Restaurador: +45 HP!');
-        }
+        if (state.arch.id === 'dawn') { state.hp = Math.min(state.maxHp, state.hp + 45); showToast('Pulso Restaurador: +45 HP!'); }
       }
-
       const range = isSkill ? state.arch.range + 2.4 : state.arch.range;
-      let hitAny = false;
+      let hit = false;
       for (let i = state.foes.length - 1; i >= 0; i--) {
         const foe = state.foes[i];
         if (playerMesh.position.distanceTo(foe.mesh.position) <= range) {
-          hitAny = true;
-          foe.hp -= getEffectiveDmg(isSkill ? 2.1 : 1.0);
-          setMeshHighlight(foe.mesh, 0xffffff);
-          setTimeout(() => { if (foe.mesh) setMeshHighlight(foe.mesh, 0x000000); }, 90);
+          hit = true; foe.hp -= getEffectiveDmg(isSkill ? 2.1 : 1);
+          setMeshHighlight(foe.mesh, 0xffffff); setTimeout(() => { if (foe.mesh) setMeshHighlight(foe.mesh, 0); }, 90);
           if (foe.hp <= 0) defeatFoe(i);
         }
       }
-      if (!hitAny && isSkill) showToast(`${state.arch.special} ativado!`);
+      if (!hit && isSkill) showToast(`${state.arch.special} ativado!`);
       updateHUD();
-    }
-
-    function castVacuumPulse(now) {
+    };
+    const castVacuumPulse = (now) => {
       if (!state.started || state.zone === 'SANCTUARY') return;
-      if (state.mp < 30) { showToast('MP insuficiente para Onda de Vácuo (30 MP).'); return; }
-      state.mp -= 30;
-      state.stunUntil = now + 1200;
-
+      if (state.mp < 30) return showToast('MP insuficiente para Onda de Vácuo (30 MP).');
+      state.mp -= 30; state.stunUntil = now + 1200;
       if (!state.pulseRing) {
-        state.pulseRing = new THREE.Mesh(
-          new THREE.RingGeometry(0.4, 0.9, 28),
-          new THREE.MeshBasicMaterial({ color: 0x2dd4bf, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
-        );
-        state.pulseRing.rotation.x = -Math.PI / 2;
-        scene.add(state.pulseRing);
+        state.pulseRing = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.9, 28), new THREE.MeshBasicMaterial({ color: 0x2dd4bf, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+        state.pulseRing.rotation.x = -Math.PI / 2; scene.add(state.pulseRing);
       }
       state.pulseRing.position.set(playerMesh.position.x, 0.12, playerMesh.position.z);
-      state.pulseRing.scale.setScalar(1);
-      state.pulseRing.userData = { startedAt: now };
-
+      state.pulseRing.scale.setScalar(1); state.pulseRing.userData = { startedAt: now };
       for (let i = state.foes.length - 1; i >= 0; i--) {
         const foe = state.foes[i];
         if (playerMesh.position.distanceTo(foe.mesh.position) <= 6.5) {
           foe.hp -= getEffectiveDmg(1.3);
-          setMeshHighlight(foe.mesh, 0x2dd4bf);
-          setTimeout(() => { if (foe.mesh) setMeshHighlight(foe.mesh, 0x000000); }, 250);
+          setMeshHighlight(foe.mesh, 0x2dd4bf); setTimeout(() => { if (foe.mesh) setMeshHighlight(foe.mesh, 0); }, 250);
           if (foe.hp <= 0) defeatFoe(i);
         }
       }
-      showToast('Onda de Vácuo! Criaturas contidas.');
-      updateHUD();
-    }
-
-    function triggerDash(now) {
-      if (!state.started || now < state.dashCooldownUntil) return;
-      state.dashUntil = now + 180;
-      state.dashCooldownUntil = now + 1100;
-      showToast('Passo Fantasma!');
-    }
-
-    function defeatFoe(index) {
-      const foe = state.foes[index];
-      const pos = foe.mesh.position.clone();
-      scene.remove(foe.mesh);
-      state.foes.splice(index, 1);
-
+      showToast('Onda de Vácuo! Criaturas contidas.'); updateHUD();
+    };
+    const triggerDash = (now) => { if (state.started && now >= state.dashCooldownUntil) { state.dashUntil = now + 180; state.dashCooldownUntil = now + 1100; showToast('Passo Fantasma!'); } };
+    const defeatFoe = (index) => {
+      const foe = state.foes[index], pos = foe.mesh.position.clone();
+      scene.remove(foe.mesh); state.foes.splice(index, 1);
       const rMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.15, 16), new THREE.MeshBasicMaterial({ color: 0x2dd4bf }));
-      rMesh.position.set(pos.x, 0.08, pos.z);
-      scene.add(rMesh);
+      rMesh.position.set(pos.x, 0.08, pos.z); scene.add(rMesh);
       state.remnants.push({ mesh: rMesh, name: foe.name, tier: foe.tier, dmg: Math.round(foe.dmg * 1.6) });
-
-      state.score += foe.tier === 'II' ? 600 : 300;
-      state.questKills += 1;
+      state.score += foe.tier === 'II' ? 600 : 300; state.questKills += 1;
       if (state.questKills >= state.questTarget) state.questCompleted = true;
-
-      if (state.foes.length === 0) {
-        const mode = state.zone === 'RIFT_DEEP' ? 'DEEP' : 'MINOR';
-        setTimeout(() => { if (state.zone !== 'SANCTUARY') spawnWave(mode); }, 1800);
-      }
-      updateHUD();
-      saveProgress();
-    }
-
-    function captureEcho() {
-      let closestIdx = -1;
-      let minDist = 3.5;
-      state.remnants.forEach((r, idx) => {
-        const d = playerMesh.position.distanceTo(r.mesh.position);
-        if (d < minDist) { minDist = d; closestIdx = idx; }
-      });
-      if (closestIdx === -1) {
-        showToast('Aproxime-se do círculo turquesa e aperte E.');
-        return;
-      }
-      const rem = state.remnants[closestIdx];
-      scene.remove(rem.mesh);
-      state.remnants.splice(closestIdx, 1);
-
-      const autoSelect = state.vaultEchoes.filter(e => e.selected).length < state.maxActiveEchoes;
-      state.vaultEchoes.push({
-        id: Date.now() + Math.random(),
-        name: rem.name, tier: rem.tier, dmg: rem.dmg,
-        selected: autoSelect, mesh: null
-      });
-      state.score += 200;
-      showToast(`Eco "${rem.name}" (${rem.tier}) guardado no cofre!`);
-      updateHUD();
-      saveProgress();
-    }
-
-    function applyArchetype(arch, saved) {
-      state.arch = arch;
-      state.level = saved ? saved.level : 1;
-      state.score = saved ? saved.score : 0;
-      state.maxActiveEchoes = saved ? saved.maxActiveEchoes : 3;
-      state.questKills = saved ? saved.questKills : 0;
-      state.questCompleted = saved ? saved.questCompleted : false;
-      state.severeDomain = saved ? !!saved.severeDomain : false;
-      state.vaultEchoes = saved && Array.isArray(saved.vaultEchoes)
-        ? saved.vaultEchoes.map(e => ({ ...e, mesh: null }))
-        : [];
-
-      state.maxHp = arch.hp + (state.level - 1) * 30;
-      state.hp = state.maxHp;
-      state.maxMp = arch.mp + (state.level - 1) * 15;
-      state.mp = state.maxMp;
+      if (!state.foes.length) { const mode = state.zone === 'RIFT_DEEP' ? 'DEEP' : 'MINOR'; setTimeout(() => { if (state.zone !== 'SANCTUARY') spawnWave(mode); }, 1800); }
+      updateHUD(); saveProgress();
+    };
+    const captureEcho = () => {
+      let closest = -1, minD = 3.5;
+      state.remnants.forEach((r, idx) => { const d = playerMesh.position.distanceTo(r.mesh.position); if (d < minD) { minD = d; closest = idx; } });
+      if (closest === -1) return showToast('Aproxime-se do círculo turquesa e aperte E.');
+      const rem = state.remnants[closest]; scene.remove(rem.mesh); state.remnants.splice(closest, 1);
+      const auto = state.vaultEchoes.filter(e => e.selected).length < state.maxActiveEchoes;
+      state.vaultEchoes.push({ id: Date.now() + Math.random(), name: rem.name, tier: rem.tier, dmg: rem.dmg, selected: auto, mesh: null });
+      state.score += 200; showToast(`Eco "${rem.name}" (${rem.tier}) guardado!`); updateHUD(); saveProgress();
+    };
+    const applyArchetype = (arch, saved) => {
+      state.arch = arch; state.level = saved ? saved.level : 1; state.score = saved ? saved.score : 0;
+      state.maxActiveEchoes = saved ? saved.maxActiveEchoes : 3; state.questKills = saved ? saved.questKills : 0;
+      state.questCompleted = saved ? saved.questCompleted : false; state.severeDomain = saved ? !!saved.severeDomain : false;
+      state.vaultEchoes = saved && Array.isArray(saved.vaultEchoes) ? saved.vaultEchoes.map(e => ({ ...e, mesh: null })) : [];
+      state.maxHp = arch.hp + (state.level - 1) * 30; state.hp = state.maxHp;
+      state.maxMp = arch.mp + (state.level - 1) * 15; state.mp = state.maxMp;
       state.dmg = arch.dmg + (state.level - 1) * 6;
-
-      playerMesh.traverse((child) => {
-        if (child.isMesh && child.material && child.position.y < 1.45) child.material.color.setHex(arch.color);
-      });
+      playerMesh.traverse(c => { if (c.isMesh && c.material && c.position.y < 1.45) c.material.color.setHex(arch.color); });
       state.started = true;
       document.getElementById('archetype-screen').style.display = 'none';
       document.getElementById('player-hud').style.display = 'block';
@@ -685,72 +284,94 @@
       document.getElementById('ranking-hud').style.display = 'block';
       document.getElementById('controls-hud').style.display = 'flex';
       updateHUD();
-    }
-
+    };
     document.getElementById('claim-btn').addEventListener('click', () => {
       if (!state.questCompleted) return;
-      state.level += 1;
-      state.maxHp += 30; state.hp = state.maxHp;
-      state.maxMp += 15; state.mp = state.maxMp;
-      state.dmg += 6;
-      state.maxActiveEchoes += 1;
-      state.questKills = 0; state.questCompleted = false;
-      showToast(`Nível ${state.level}! Vagas: ${state.maxActiveEchoes}.`);
-      updateHUD();
-      saveProgress();
+      state.level += 1; state.maxHp += 30; state.hp = state.maxHp; state.maxMp += 15; state.mp = state.maxMp;
+      state.dmg += 6; state.maxActiveEchoes += 1; state.questKills = 0; state.questCompleted = false;
+      showToast(`Nível ${state.level}! Vagas: ${state.maxActiveEchoes}.`); updateHUD(); saveProgress();
     });
-
-    document.getElementById('reset-save-btn').addEventListener('click', () => {
-      try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
-      location.reload();
-    });
-
+    document.getElementById('reset-save-btn').addEventListener('click', () => { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} location.reload(); });
     document.getElementById('sanctuary-btn').addEventListener('click', () => enterZone('SANCTUARY'));
     document.getElementById('echo-hud-btn').addEventListener('click', toggleLegionModal);
-    document.getElementById('close-legion-btn').addEventListener('click', toggleLegionModal);
+    document.getElementById('close-legion-btn').addEvent
+    Listener('click', toggleLegionModal);
     document.getElementById('toggle-summon-modal-btn').addEventListener('click', () => { toggleLegion(); renderLegionModal(); });
-
     const gridEl = document.getElementById('archetype-grid');
     ARCHETYPES.forEach(arch => {
-      const card = document.createElement('div');
-      card.className = 'archetype-card';
+      const card = document.createElement('div'); card.className = 'archetype-card';
       card.innerHTML = `<h3>${arch.name}</h3><p>HP: ${arch.hp} | MP: ${arch.mp}<br>Dano: ${arch.dmg}<br>Especial: ${arch.special}</p>`;
       card.addEventListener('click', () => { applyArchetype(arch, null); saveProgress(); });
       gridEl.appendChild(card);
     });
-
     const existingSave = loadProgress();
-    if (existingSave && existingSave.archId) {
-      const found = ARCHETYPES.find(a => a.id === existingSave.archId);
-      if (found) applyArchetype(found, existingSave);
-    }
-
+    if (existingSave?.archId) { const found = ARCHETYPES.find(a => a.id === existingSave.archId); if (found) applyArchetype(found, existingSave); }
     window.addEventListener('keydown', (e) => {
       if (!state.started) return;
-      const k = e.key.toLowerCase();
-      state.keys[k] = true;
-      const now = performance.now();
-
+      const k = e.key.toLowerCase(); state.keys[k] = true; const now = performance.now();
       if (e.code === 'Space') { e.preventDefault(); performAttack(false); }
       if (e.shiftKey) triggerDash(now);
       if (k === 'q') performAttack(true);
       if (k === 'x') castVacuumPulse(now);
-      if (k === 'f') {
-        state.severeDomain = !state.severeDomain;
-        syncEchoMeshes();
-        saveProgress();
-        showToast(state.severeDomain ? 'Domínio Severo ativo!' : 'Fluxo Ágil ativo.');
-      }
+      if (k === 'f') { state.severeDomain = !state.severeDomain; syncEchoMeshes(); saveProgress(); showToast(state.severeDomain ? 'Domínio Severo ativo!' : 'Fluxo Ágil ativo.'); }
       if (k === 'e') captureEcho();
       if (k === 'r') toggleLegion();
       if (e.key === 'Tab') { e.preventDefault(); toggleLegionModal(); }
     });
     window.addEventListener('keyup', (e) => { state.keys[e.key.toLowerCase()] = false; });
     window.addEventListener('mousedown', (e) => { if (e.target.tagName === 'CANVAS') performAttack(false); });
-
     let lastAttackTick = 0;
     function animate(time) {
-      requestAnimationFrame(animate);
-      const now = performance.now();
-
-      if (state.started
+      requestAnimationFrame(animate); const now = performance.now();
+      if (state.started) {
+        const spd = state.arch.speed * (now < state.dashUntil ? 2.4 : 1) * (state.severeDomain ? 0.92 : 1.1);
+        let moving = false;
+        if (state.keys['w'] || state.keys['arrowup']) { playerMesh.position.z -= spd; playerMesh.rotation.y = Math.PI; moving = true; }
+        if (state.keys['s'] || state.keys['arrowdown']) { playerMesh.position.z += spd; playerMesh.rotation.y = 0; moving = true; }
+        if (state.keys['a'] || state.keys['arrowleft']) { playerMesh.position.x -= spd; playerMesh.rotation.y = -Math.PI / 2; moving = true; }
+        if (state.keys['d'] || state.keys['arrowright']) { playerMesh.position.x += spd; playerMesh.rotation.y = Math.PI / 2; moving = true; }
+        if (moving) animateWalk(playerMesh, time, 1.3);
+        if (state.mp < state.maxMp) state.mp = Math.min(state.maxMp, state.mp + 0.05);
+        if (state.pulseRing?.userData.startedAt) {
+          const el = now - state.pulseRing.userData.startedAt;
+          if (el < 450) { state.pulseRing.scale.setScalar(1 + (el / 450) * 7); state.pulseRing.material.opacity = 0.85 * (1 - el / 450); }
+          else { scene.remove(state.pulseRing); state.pulseRing = null; }
+        }
+        if (state.zone === 'SANCTUARY') {
+          riftMinor.rotation.z += 0.02; riftDeep.rotation.z -= 0.02;
+          const dMin = Math.hypot(playerMesh.position.x - riftMinor.position.x, playerMesh.position.z - riftMinor.position.z);
+          const dDeep = Math.hypot(playerMesh.position.x - riftDeep.position.x, playerMesh.position.z - riftDeep.position.z);
+          if (dMin < 2.4) enterZone('RIFT_MINOR');
+          else if (dDeep < 2.4) { if (state.level >= 3) enterZone('RIFT_DEEP'); else showToast('Fenda Profunda exige Nível 3!'); }
+        }
+        if (state.legionActive) {
+          const active = state.vaultEchoes.filter(e => e.selected && e.mesh);
+          active.forEach((ec, idx) => {
+            const target = state.foes[idx % state.foes.length];
+            if (target && state.zone !== 'SANCTUARY') {
+              const dir = target.mesh.position.clone().sub(ec.mesh.position);
+              if (dir.length() > 1.6) { dir.normalize(); ec.mesh.position.addScaledVector(dir, 0.16); ec.mesh.rotation.y = Math.atan2(dir.x, dir.z); animateWalk(ec.mesh, time, 1.4); }
+              else if (time - lastAttackTick > 900) { target.hp -= Math.round(ec.dmg * (state.severeDomain ? 1.3 : 1)); if (target.hp <= 0) { const fIdx = state.foes.indexOf(target); if (fIdx !== -1) defeatFoe(fIdx); } }
+            } else {
+              const angle = ((idx + 1) / (active.length + 1)) * Math.PI;
+              ec.mesh.position.lerp(new THREE.Vector3(playerMesh.position.x + Math.cos(angle) * 2.4, 0, playerMesh.position.z + Math.sin(angle) * 2.2), 0.12);
+              animateWalk(ec.mesh, time, 0.7);
+            }
+          });
+          if (time - lastAttackTick > 900) lastAttackTick = time;
+        }
+        if (state.zone !== 'SANCTUARY' && now > state.stunUntil) {
+          state.foes.forEach(foe => {
+            const dir = playerMesh.position.clone().sub(foe.mesh.position);
+            if (dir.length() > 1.6) { dir.normalize(); foe.mesh.position.addScaledVector(dir, 0.068); foe.mesh.rotation.y = Math.atan2(dir.x, dir.z); animateWalk(foe.mesh, time, 0.9); }
+          });
+        }
+        camera.position.x = playerMesh.position.x; camera.position.z = playerMesh.position.z + 15; camera.lookAt(playerMesh.position.x, 0, playerMesh.position.z - 2);
+      }
+      renderer.render(scene, camera);
+    }
+    animate(0);
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+  </script>
+</body>
+</html>
