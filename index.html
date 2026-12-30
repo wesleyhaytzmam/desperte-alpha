@@ -444,7 +444,8 @@ function animate(time) {
         }
       });
       if (time - lastAttackTick > 900) lastAttackTick = time;
-    }
+    }if (activeEchoes.length > 1) { for (let i = 0; i < activeEchoes.length; i++) for (let j = i + 1; j < activeEchoes.length; j++) { const a = activeEchoes[i].mesh.position, b = activeEchoes[j].mesh.position, dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz) || 0.001; if (d < 1.5) { const p = (1.5 - d) * 0.35; a.x += dx / d * p; a.z += dz / d * p; b.x -= dx / d * p; b.z -= dz / d * p; } } }
+    while (state.remnants.length > 8) scene.remove(state.remnants.shift().mesh);
     if (state.zone !== 'SANCTUARY' && now > state.stunUntil) {
       state.foes.forEach(foe => {
         let blocker = null, minEchoDist = 2.4;
@@ -474,4 +475,3 @@ window.addEventListener('resize', () => { camera.aspect = window.innerWidth / wi
 </script>
 </body>
 </html>
-    
