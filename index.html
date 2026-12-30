@@ -55,7 +55,7 @@
     #toast {
       position: fixed; top: 22%; left: 50%; transform: translate(-50%, -50%);
       background: rgba(8, 22, 38, 0.94); border: 1px solid #34d399; color: #d1fae5;
-      padding: 10px 18px; border-radius: 999px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+      padding: 10px 18px; border-radius: 999px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 30;
     }
     #archetype-screen {
       position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -75,15 +75,15 @@
     <h1 style="color:#7dd3fc; letter-spacing:4px;">DESPERTAR — ALPHA 0.5</h1>
     <p style="color:#cbd5e1; max-width:560px; text-align:center;">Escolha sua classe inicial para descer pelas masmorras, absorver almas de chefes e ativar automação (1 / 2 / 3).</p>
     <div class="arch-grid">
-      <div class="arch-card" onclick="selectArchetype('mage')">
+      <div class="arch-card" data-arch="mage">
         <h3 style="color:#38bdf8;">Mago Astral</h3>
         <p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">Explosões arcanas em área e alto fluxo de mana.</p>
       </div>
-      <div class="arch-card" onclick="selectArchetype('tank')">
+      <div class="arch-card" data-arch="tank">
         <h3 style="color:#34d399;">Guardião de Aço</h3>
         <p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">Redução severa de dano e linha de frente.</p>
       </div>
-      <div class="arch-card" onclick="selectArchetype('necromancer')">
+      <div class="arch-card" data-arch="necromancer">
         <h3 style="color:#c084fc;">Arauto das Sombras</h3>
         <p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">Foco em legião, almas de chefes e domínio.</p>
       </div>
@@ -108,92 +108,15 @@
   <div id="hud-top-right" class="hud-box">
     <div style="font-size:0.78rem; color:#7dd3fc; font-weight:700;">[ AUTOMAÇÃO & NÚCLEO ]</div>
     <div class="auto-row">
-      <button id="btn-auto-walk" class="btn" onclick="toggleAuto('walk')">[1] Andar</button>
-      <button id="btn-auto-skill" class="btn" onclick="toggleAuto('skill')">[2] Skill</button>
-      <button id="btn-auto-potion" class="btn" onclick="toggleAuto('potion')">[3] Poção</button>
+      <button id="btn-auto-walk" class="btn" type="button">[1] Andar</button>
+      <button id="btn-auto-skill" class="btn" type="button">[2] Skill</button>
+      <button id="btn-auto-potion" class="btn" type="button">[3] Poção</button>
     </div>
-    <button class="btn" onclick="cycleZone()">Avançar / Trocar Zona</button>
-    <button class="btn danger" onclick="resetSave()">Limpar Registro Local</button>
+    <button id="btn-cycle-zone" class="btn" type="button">Avançar / Trocar Zona</button>
+    <button id="btn-reset-save" class="btn danger" type="button">Limpar Registro Local</button>
   </div>
 
   <div id="hud-bottom-right" class="hud-box">
     <div style="color:#fbbf24; font-weight:700; margin-bottom:4px;">ÍNDICE DE DESPERTOS</div>
     <div id="boss-info">Chefe do Andar: —</div>
-    <div id="quest-info" style="color:#cbd5e1; margin-top:4px;">Derrote o chefe para abrir a alma.</div>
-  </div>
-
-  <div id="hud-controls">
-    <div class="key-pill"><b>WASD</b>Mover</div>
-    <div class="key-pill"><b>Espaço</b>Golpe</div>
-    <div class="key-pill"><b>Q</b>AoE</div>
-    <div class="key-pill"><b>E</b>Absorver Alma</div>
-    <div class="key-pill"><b>R</b>Convocar</div>
-    <div id="pill-1" class="key-pill"><b>1</b>Auto-Andar</div>
-    <div id="pill-2" class="key-pill"><b>2</b>Auto-Skill</div>
-    <div id="pill-3" class="key-pill"><b>3</b>Auto-Poção</div>
-  </div>
-
-  <button id="btn-absorb-float" onclick="absorbSoul()">Absorver Alma [E]</button>
-  <div id="toast"></div>
-
-  <script type="module">
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-    const SAVE_KEY = 'despertar_alpha_05_save';
-    const ZONES = ['SANCTUARY', 'RIFT_MINOR', 'RIFT_DEEP'];
-    const ZONE_THEMES = {
-      SANCTUARY:  { name: 'SANTUÁRIO',       bg: 0x091628, fog: 0x091628, floor: 0x16324f, ring: 0x38bdf8, pillar: 0x60a5fa },
-      RIFT_MINOR: { name: 'FENDA MENOR',     bg: 0x071d1c, fog: 0x071d1c, floor: 0x113d39, ring: 0x2dd4bf, pillar: 0x34d399 },
-      RIFT_DEEP:  { name: 'FENDA PROFUNDA',  bg: 0x1e0b16, fog: 0x1e0b16, floor: 0x3b1724, ring: 0xf59e0b, pillar: 0xf43f5e },
-    };
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 140);
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    document.body.appendChild(renderer.domElement);
-
-    scene.add(new THREE.AmbientLight(0xbbe6ff, 0.85));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
-    dirLight.position.set(10, 22, 12);
-    scene.add(dirLight);
-
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x16324f, roughness: 0.72, metalness: 0.15 });
-    const floorMesh = new THREE.Mesh(new THREE.CylinderGeometry(24, 26, 1.2, 48), floorMat);
-    floorMesh.position.y = -0.6;
-    scene.add(floorMesh);
-
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide });
-    const outerRing = new THREE.Mesh(new THREE.RingGeometry(11.6, 12.1, 64), ringMat);
-    outerRing.rotation.x = -Math.PI / 2;
-    outerRing.position.y = 0.04;
-    scene.add(outerRing);
-
-    const pillars = [];
-    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa, roughness: 0.45, metalness: 0.35 });
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const g = new THREE.Group();
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 5.2, 12), pillarMat);
-      col.position.y = 2.6;
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(1.05, 1.2, 6), new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.3 }));
-      cap.position.y = 5.8;
-      g.add(col, cap);
-      g.position.set(Math.cos(a) * 14.5, 0, Math.sin(a) * 14.5);
-      scene.add(g);
-      pillars.push(g);
-    }
-
-    function createStylizedUnit({ bodyColor, accentColor, scale = 1, isBoss = false, isSoul = false }) {
-      const group = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({
-        color: bodyColor, emissive: isSoul ? accentColor : bodyColor,
-        emissiveIntensity: isSoul ? 0.55 : 0.14, roughness: 0.35, metalness: 0.25
-      });
-      const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.25, metalness: 0.5 });
-
-      if (isSoul) {
-        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 0), bodyMat);
-        core.position.y = 1.15;
-        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 8, 24), accent
+    <div id="quest-info"
