@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARISE 3D — Alpha 0.1 (Solo Leveling Inspired)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+    body { overflow: hidden; background: #070913; color: #e0f2fe; }
+    canvas { display: block; }
+
+    /* TELA DE SELEÇÃO DE CLASSE */
+    #class-screen {
+      position: fixed; inset: 0; background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; padding: 20px;
+    }
+    #class-screen h1 { font-size: 2.2rem; color: #38bdf8; text-shadow: 0 0 15px rgba(56,189,248,0.6); letter-spacing: 2px; margin-bottom: 8px; }
+    #class-screen p { color: #94a3b8; margin-bottom: 24px; text-align: center; }
+    .class-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; max-width: 950px; width: 100%; }
+    .class-card {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid #1e293b; border-radius: 10px; padding: 16px;
+      cursor: pointer; transition: 0.2s; text-align: center;
+    }
+    .class-card:hover { border-color: #38bdf8; transform: translateY(-4px); box-shadow: 0 0 20px rgba(56,189,248,0.25); }
+    .class-card h3 { color: #38bdf8; margin-bottom: 6px; font-size: 1.1rem; }
+    .class-card .stats { font-size: 0.8rem; color: #cbd5e1; line-height: 1.5; margin-top: 8px; }
+
+    /* HUD DO JOGO */
+    #hud { display: none; position: fixed; inset: 0; pointer-events: none; }
+    .panel {
+      background: rgba(8, 15, 30, 0.82); border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 15px rgba(2, 132, 199, 0.2); border-radius: 8px; padding: 12px; pointer-events: auto;
+    }
+
+    /* TOPO ESQUERDO: STATUS DO JOGADOR */
+    #player-hud { position: absolute; top: 16px; left: 16px; width: 270px; }
+    .hud-header { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.9rem; margin-bottom: 8px; color: #7dd3fc; }
+    .bar-bg { width: 100%; height: 12px; background: #1e293b; border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
+    .bar-fill { height: 100%; transition: width 0.2s; }
+    #hp-bar { background: linear-gradient(90deg, #dc2626, #ef4444); width: 100%; }
+    #mp-bar { background: linear-gradient(90deg, #2563eb, #38bdf8); width: 100%; }
+    .sub-stats { font-size: 0.78rem; color: #94a3b8; display: flex; justify-content: space-between; margin-top: 4px; }
+
+    /* TOPO DIREITO: O SISTEMA */
+    #system-hud { position: absolute; top: 16px; right: 16px; width: 290px; }
+    #system-hud h4 { color: #38bdf8; font-size: 0.85rem; letter-spacing: 1px; border-bottom: 1px solid rgba(56,189,248,0.3); padding-bottom: 4px; margin-bottom: 8px; }
+    .quest-item { font-size: 0.8rem; color: #e2e8f0; margin-bottom: 8px; line-height: 1.4; }
+    .btn-sys {
+      width: 100%; padding: 7px; background: rgba(14, 165, 233, 0.2); border: 1px solid #38bdf8;
+      color: #e0f2fe; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.8rem; margin-top: 4px; transition: 0.15s;
+    }
+    .btn-sys:hover { background: #0284c7; }
+    .btn-arise { border-color: #a855f7; background: rgba(168, 85, 247, 0.25); color: #f3e8ff; display: none; }
+    .btn-arise:hover { background: #7e22ce; }
+
+    /* CENTRO: NOTIFICAÇÃO DO SISTEMA */
+    #system-toast {
+      position: absolute; top: 18%; left: 50%; transform: translateX(-50%);
+      background: rgba(6, 12, 26, 0.92); border: 1px solid #38bdf8; padding: 10px 22px;
+      border-radius: 6px; color: #7dd3fc; font-weight: bold; font-size: 0.95rem;
+      box-shadow: 0 0 25px rgba(56,189,248,0.4); opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    }
+
+    /* BASE: ATALHOS E CONTROLES */
+    #bottom-hud { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
+    .skill-slot {
+      background: rgba(15, 23, 42, 0.9); border: 1px solid #38bdf8; border-radius: 8px;
+      padding: 8px 14px; text-align: center; font-size: 0.8rem; min-width: 110px;
+    }
+    .skill-slot span { display: block; font-size: 0.7rem; color: #94a3b8; }
+
+    /* MODAL RANKING LOCAL (PRÉ-SUPABASE) */
+    #rank-panel { position: absolute; bottom: 16px; right: 16px; width: 240px; font-size: 0.78rem; }
+    #rank-panel h4 { color: #fbbf24; margin-bottom: 6px; }
+    .rank-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #1e293b; }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE ESCOLHA DE CLASSE (CAMADA 1) -->
+  <div id="class-screen">
+    <h1>[ O SISTEMA DESPERTOU ]</h1>
+    <p>Escolha sua Classe Inicial (Camada 1). Todos os jogadores possuem acesso ao Sistema de Sombras (Camada 2).</p>
+    <div class="class-grid">
+      <div class="class-card" onclick="startGame('Guerreiro', 160, 50, 24, 0.14, '#ef4444')">
+        <h3>Guerreiro / Tanque</h3>
+        <div class="stats">HP: 160 | MP: 50<br>Dano: 24 | Vel: Média<br>Especial: Golpe Sísmico</div>
+      </div>
+      <div class="class-card" onclick="startGame('Assassino', 105, 80, 32, 0.21, '#a855f7')">
+        <h3>Assassino</h3>
+        <div class="stats">HP: 105 | MP: 80<br>Dano: 32 | Vel: Alta<br>Especial: Corte Sombrio</div>
+      </div>
+      <div class="class-card" onclick="startGame('Arqueiro', 110, 85, 28, 0.18, '#22c55e')">
+        <h3>Arqueiro</h3>
+        <div class="stats">HP: 110 | MP: 85<br>Dano: 28 | Alcance: Longo<br>Especial: Chuva de Flechas</div>
+      </div>
+      <div class="class-card" onclick="startGame('Mago', 95, 140, 36, 0.15, '#38bdf8')">
+        <h3>Mago</h3>
+        <div class="stats">HP: 95 | MP: 140<br>Dano: 36 | Alcance: Longo<br>Especial: Explosão Arcana</div>
+      </div>
+      <div class="class-card" onclick="startGame('Curandeiro', 130, 120, 20, 0.16, '#facc15')">
+        <h3>Curandeiro</h3>
+        <div class="stats">HP: 130 | MP: 120<br>Dano: 20 | Suporte<br>Especial: Luz Restauradora</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD PRINCIPAL -->
+  <div id="hud">
+    <div id="player-hud" class="panel">
+      <div class="hud-header">
+        <span id="hud-class">Classe — Nv. 1</span>
+        <span id="hud-zone" style="color:#38bdf8;">HUB (Praça)</span>
+      </div>
+      <div class="bar-bg"><div id="hp-bar" class="bar-fill"></div></div>
+      <div class="bar-bg"><div id="mp-bar" class="bar-fill"></div></div>
+      <div class="sub-stats">
+        <span id="hud-hp-txt">HP: 100/100</span>
+        <span id="hud-shadows">Sombras: 0/2</span>
+        <span id="hud-score">Pontos: 0</span>
+      </div>
+    </div>
+
+    <div id="system-hud" class="panel">
+      <h4>[ JANELA DO SISTEMA ]</h4>
+      <div class="quest-item" id="daily-quest">
+        Missão Diária: Derrote 3 monstros na Dungeon Rank E (<span id="quest-prog">0</span>/3)
+      </div>
+      <button class="btn-sys" id="btn-claim" onclick="claimQuest()" style="display:none;">Resgatar Recompensa (+1 Nível)</button>
+      <button class="btn-sys btn-arise" id="btn-arise" onclick="extractShadow()">[E] ERGA-SE (Extrair Sombra)</button>
+      <button class="btn-sys" onclick="returnToHub()" id="btn-hub" style="display:none; margin-top:8px;">Voltar para o Hub</button>
+    </div>
+
+    <div id="system-toast">Notificação do Sistema</div>
+
+    <div id="bottom-hud">
+      <div class="skill-slot"><b>WASD / Setas</b><span>Mover</span></div>
+      <div class="skill-slot"><b>Espaço / Clique</b><span>Ataque Básico</span></div>
+      <div class="skill-slot"><b>Tecla Q</b><span>Habilidade (25 MP)</span></div>
+      <div class="skill-slot"><b>Tecla E</b><span>Extrair Sombra</span></div>
+    </div>
+
+    <div id="rank-panel" class="panel">
+      <h4>🏆 RANKING CAÇADORES (ALPHA)</h4>
+      <div id="leaderboard-list"></div>
+    </div>
+  </div>
+
+  <!-- THREE.JS VIA CDN (LEVE E DIRETO NO NAVEGADOR) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    let scene, camera, renderer, playerMesh;
+    let gameActive = false;
+    let zone = 'HUB'; // 'HUB' ou 'DUNGEON_E'
+
+    // Estado do Jogador (Salvo no localStorage)
+    let player = {
+      className: 'Guerreiro',
+      level: 1,
+      hp: 100, maxHp: 100,
+      mp: 50, maxMp: 50,
+      atk: 20, speed: 0.15,
+      color: '#38bdf8',
+      score: 0,
+      kills: 0,
+      questClaimed: false,
+      shadows: [], // Sombras invocadas
+      maxShadows: 2
+    };
+
+    const keys = {};
+    let portals = [];
+    let enemies = [];
+    let corpses = [];
+    let particles = [];
+    let shadowMeshes = [];
+
+    function showToast(msg) {
+      const t = document.getElementById('system-toast');
+      t.innerText = msg;
+      t.style.opacity = '1';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.style.opacity = '0', 2600);
+    }
+
+    function startGame(cls, hp, mp, atk, speed, color) {
+      player.className = cls;
+      player.maxHp = hp; player.hp = hp;
+      player.maxMp = mp; player.mp = mp;
+      player.atk = atk; player.speed = speed;
+      player.color = color;
+
+      document.getElementById('class-screen').style.display = 'none';
+      document.getElementById('hud').style.display = 'block';
+
+      initThree();
+      loadHub();
+      updateHUD();
+      renderLeaderboard();
+      gameActive = true;
+      showToast(`[Sistema] Jogador registrado como ${cls}. Entre no Portal Rank E!`);
+      animate();
+    }
+
+    function initThree() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070b19);
+      scene.fog = new THREE.FogExp2(0x070b19, 0.025);
+
+      camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 14, 16);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      document.body.appendChild(renderer.domElement);
+
+      // Luzes
+      const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+      scene.add(ambient);
+      const dirLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+      dirLight.position.set(10, 20, 10);
+      scene.add(dirLight);
+
+      // Chão Gradeado
+      const grid = new THREE.GridHelper(60, 30, 0x1e3a8a, 0x0f172a);
+      scene.add(grid);
+      const floorGeo = new THREE.PlaneGeometry(60, 60);
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0x0b1120 });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -0.02;
+      scene.add(floor);
+
+      // Personagem 3D
+      const geo = new THREE.BoxGeometry(1, 1.8, 1);
+      const mat = new THREE.MeshStandardMaterial({ color: player.color });
+      playerMesh = new THREE.Mesh(geo, mat);
+      playerMesh.position.y = 0.9;
+      scene.add(playerMesh);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function clearEntities() {
+      portals.forEach(p => scene.remove(p.mesh));
+      enemies.forEach(e => scene.remove(e.mesh));
+      corpses.forEach(c => scene.remove(c.mesh));
+      portals = []; enemies = []; corpses = [];
+    }
+
+    function loadHub() {
+      clearEntities();
+      zone = 'HUB';
+      playerMesh.position.set(0, 0.9, 6);
+      document.getElementById('hud-zone').innerText = 'HUB (Praça)';
+      document.getElementById('btn-hub').style.display = 'none';
+
+      // Portais: Rank E (Aberto), Rank D e C (Bloqueados)
+      createPortal(-7, -6, 'Rank E [ABERTO]', 0x38bdf8, true);
+      createPortal(0, -8, 'Rank D [BLOQUEADO - Nv.3]', 0x475569, false);
+      createPortal(7, -6, 'Rank C [BLOQUEADO - Nv.5]', 0x475569, false);
+    }
+
+    function createPortal(x, z, label, colorHex, open) {
+      const geo = new THREE.TorusGeometry(1.6, 0.22, 12, 32);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, 1.8, z);
+      scene.add(mesh);
+      portals.push({ mesh, label, open });
+    }
+
+    function loadDungeonE() {
+      clearEntities();
+      zone = 'DUNGEON_E';
+      playerMesh.position.set(0, 0.9, 10);
+      document.getElementById('hud-zone').innerText = 'DUNGEON RANK E';
+      document.getElementById('btn-hub').style.display = 'block';
+      showToast('[Aviso] Você entrou na Dungeon Rank E! Derrote os Goblins e o Chefe.');
+
+      // 3 Monstros comuns + 1 Mini-Boss
+      spawnEnemy(-5, 0, 'Goblin de Aço', 60, 8, 1.0, 0x22c55e, false);
+      spawnEnemy(5, -2, 'Goblin de Aço', 60, 8, 1.0, 0x22c55e, false);
+      spawnEnemy(-3, -7, 'Lobo Sombrio', 75, 11, 1.1, 0x64748b, false);
+      spawnEnemy(0, -13, 'BOSS: Cavaleiro Caído', 180, 18, 1.7, 0xdc2626, true);
+    }
+
+    function spawnEnemy(x, z, name, hp, atk, scale, colorHex, isBoss) {
+      const geo = new THREE.BoxGeometry(1 * scale, 1.8 * scale, 1 * scale);
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, 0.9 * scale, z);
+      scene.add(mesh);
+      enemies.push({ mesh, name, hp, maxHp: hp, atk, isBoss, cooldown: 0 });
+    }
+
+    function spawnShadowAlly(name, isBoss) {
+      const scale = isBoss ? 1.3 : 0.9;
+      const geo = new THREE.BoxGeometry(0.9 * scale, 1.6 * scale, 0.9 * scale);
+      const mat = new THREE.MeshBasicMaterial({ color: 0x9333ea, wireframe: false });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(playerMesh.position);
+      scene.add(mesh);
+      shadowMeshes.push({ mesh, name, atk: isBoss ? 22 : 12, cooldown: 0 });
+    }
+
+    // Controles
+    window.addEventListener('keydown', e => {
+      keys[e.key.toLowerCase()] = true;
+      if (!gameActive) return;
+      if (e.code === 'Space') basicAttack();
+      if (e.key.toLowerCase() === 'q') classSkill();
+      if (e.key.toLowerCase() === 'e') extractShadow();
+    });
+    window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+    window.addEventListener('mousedown', () => { if (gameActive) basicAttack(); });
+
+    function basicAttack() {
+      spawnPulse(playerMesh.position, player.color, 3.2);
+      hitEnemiesInRange(3.5, player.atk);
+    }
+
+    function classSkill() {
+      if (player.mp < 25) return showToast('[Sistema] Mana insuficiente!');
+      player.mp -= 25;
+      if (player.className === 'Curandeiro') {
+        player.hp = Math.min(player.maxHp, player.hp + 55);
+        showToast('[Habilidade] Luz Restauradora (+55 HP)');
+      } else {
+        spawnPulse(playerMesh.position, '#38bdf8', 5.5);
+        hitEnemiesInRange(5.8, Math.round(player.atk * 1.8));
+        showToast(`[Habilidade] Golpe Especial de ${player.className}!`);
+      }
+      updateHUD();
+    }
+
+    function spawnPulse(pos, color, size) {
+      const geo = new THREE.RingGeometry(0.5, size, 24);
+      const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.7 });
+      const ring = new THREE.Mesh(geo, mat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(pos.x, 0.1, pos.z);
+      scene.add(ring);
+      particles.push({ mesh: ring, life: 12 });
+    }
+
+    function hitEnemiesInRange(range, dmg) {
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const en = enemies[i];
+        if (playerMesh.position.distanceTo(en.mesh.position) <= range) {
+          en.hp -= dmg;
+          if (en.hp <= 0) {
+            killEnemy(i);
+          }
+        }
+      }
+    }
+
+    function killEnemy(index) {
+      const en = enemies[index];
+      scene.remove(en.mesh);
+      enemies.splice(index, 1);
+
+      player.kills++;
+      player.score += en.isBoss ? 500 : 100;
+
+      // Deixa alma extraível no chão
+      const cGeo = new THREE.SphereGeometry(0.6, 12, 12);
+      const cMat = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
+      const cMesh = new THREE.Mesh(cGeo, cMat);
+      cMesh.position.set(en.mesh.position.x, 0.6, en.mesh.position.z);
+      scene.add(cMesh);
+      corpses.push({ mesh: cMesh, name: en.name, isBoss: en.isBoss });
+
+      showToast(`${en.name} derrotado! Aproxime-se e aperte [E] para extrair sombra.`);
+      updateHUD();
+      saveScore();
+    }
+
+    function extractShadow() {
+      if (corpses.length === 0) return;
+      if (shadowMeshes.length >= player.maxShadows) {
+        return showToast(`[Sistema] Limite de sombras atingido (${player.maxShadows}/${player.maxShadows}). Suba de nível!`);
+      }
+      for (let i = corpses.length - 1; i >= 0; i--) {
+        const c = corpses[i];
+        if (playerMesh.position.distanceTo(c.mesh.position) <= 4.0) {
+          scene.remove(c.mesh);
+          corpses.splice(i, 1);
+          spawnShadowAlly(c.name, c.isBoss);
+          player.score += 250;
+          showToast(`[ERGA-SE!] Sombra de "${c.name}" adicionada ao seu exército!`);
+          updateHUD();
+          saveScore();
+          return;
+        }
+      }
+    }
+
+    function claimQuest() {
+      if (player.kills >= 3 && !player.questClaimed) {
+        player.questClaimed = true;
+        player.level++;
+        player.maxShadows++;
+        player.atk += 8;
+        player.maxHp += 30;
+        player.hp = player.maxHp;
+        player.mp = player.maxMp;
+        showToast(`[LEVEL UP!] Você alcançou o Nível ${player.level}! Limite de Sombras: ${player.maxShadows}`);
+        updateHUD();
+      }
+    }
+
+    function returnToHub() {
+      player.hp = player.maxHp;
+      player.mp = player.maxMp;
+      loadHub();
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-class').innerText = `${player.className} — Nv. ${player.level}`;
+      document.getElementById('hp-bar').style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+      document.getElementById('mp-bar').style.width = `${Math.max(0, (player.mp / player.maxMp) * 100)}%`;
+      document.getElementById('hud-hp-txt').innerText = `HP: ${player.hp}/${player.maxHp}`;
+      document.getElementById('hud-shadows').innerText = `Sombras: ${shadowMeshes.length}/${player.maxShadows}`;
+      document.getElementById('hud-score').innerText = `Pontos: ${player.score}`;
+      document.getElementById('quest-prog').innerText = Math.min(3, player.kills);
+
+      if (player.kills >= 3 && !player.questClaimed) {
+        document.getElementById('btn-claim').style.display = 'block';
+      } else {
+        document.getElementById('btn-claim').style.display = 'none';
+      }
+
+      const nearCorpse = corpses.some(c => playerMesh.position.distanceTo(c.mesh.position) <= 4.0);
+      document.getElementById('btn-arise').style.display = nearCorpse ? 'block' : 'none';
+    }
+
+    function saveScore() {
+      let ranks = JSON.parse(localStorage.getItem('arise_alpha_rank') || '[]');
+      const idx = ranks.findIndex(r => r.cls === player.className);
+      if (idx >= 0) {
+        if (player.score > ranks[idx].score) ranks[idx].score = player.score;
+      } else {
+        ranks.push({ cls: player.className, score: player.score });
+      }
+      ranks.sort((a, b) => b.score - a.score);
+      localStorage.setItem('arise_alpha_rank', JSON.stringify(ranks.slice(0, 5)));
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const ranks = JSON.parse(localStorage.getItem('arise_alpha_rank') || '[]');
+      const el = document.getElementById('leaderboard-list');
+      if (ranks.length === 0) {
+        el.innerHTML = '<div style="color:#64748b;">Derrote monstros para pontuar.</div>';
+        return;
+      }
+      el.innerHTML = ranks.map((r, i) => `<div class="rank-row"><span>#${i+1} ${r.cls}</span><b>${r.score} pts</b></div>`).join('');
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!gameActive) return;
+
+      // Movimento do Jogador
+      let dx = 0, dz = 0;
+      if (keys['w'] || keys['arrowup']) dz -= 1;
+      if (keys['s'] || keys['arrowdown']) dz += 1;
+      if (keys['a'] || keys['arrowleft']) dx -= 1;
+      if (keys['d'] || keys['arrowright']) dx += 1;
+      if (dx !== 0 || dz !== 0) {
+        const len = Math.hypot(dx, dz);
+        playerMesh.position.x += (dx / len) * player.speed;
+        playerMesh.position.z += (dz / len) * player.speed;
+      }
+
+      // Regeneração leve de Mana
+      if (player.mp < player.maxMp && Math.random() < 0.05) {
+        player.mp = Math.min(player.maxMp, player.mp + 1);
+        updateHUD();
+      }
+
+      // Câmera isométrica suave
+      camera.position.x += (playerMesh.position.x - camera.position.x) * 0.1;
+      camera.position.z += (playerMesh.position.z + 15 - camera.position.z) * 0.1;
+      camera.lookAt(playerMesh.position);
+
+      // Portais no Hub
+      portals.forEach(p => {
+        p.mesh.rotation.z += 0.02;
+        if (playerMesh.position.distanceTo(p.mesh.position) < 2.2) {
+          if (p.open) loadDungeonE();
+          else showToast(`[Sistema] ${p.label}`);
+        }
+      });
+
+      // IA dos Inimigos
+      enemies.forEach(en => {
+        const dist = en.mesh.position.distanceTo(playerMesh.position);
+        if (dist < 14 && dist > 1.8) {
+          const dir = new THREE.Vector3().subVectors(playerMesh.position, en.mesh.position).normalize();
+          en.mesh.position.addScaledVector(dir, 0.045);
+        } else if (dist <= 1.8) {
+          en.cooldown++;
+          if (en.cooldown > 55) {
+            en.cooldown = 0;
+            player.hp = Math.max(0, player.hp - en.atk);
+            updateHUD();
+            if (player.hp <= 0) {
+              showToast('[Sistema] Você caiu na Dungeon! Retornando ao Hub...');
+              returnToHub();
+            }
+          }
+        }
+      });
+
+      // IA das Sombras Invocadas
+      shadowMeshes.forEach((sh, idx) => {
+        if (enemies.length > 0) {
+          const target = enemies[0];
+          const dist = sh.mesh.position.distanceTo(target.mesh.position);
+          if (dist > 1.6) {
+            const dir = new THREE.Vector3().subVectors(target.mesh.position, sh.mesh.position).normalize();
+            sh.mesh.position.addScaledVector(dir, 0.09);
+          } else {
+            sh.cooldown++;
+            if (sh.cooldown > 45) {
+              sh.cooldown = 0;
+              target.hp -= sh.atk;
+              if (target.hp <= 0) killEnemy(0);
+            }
+          }
+        } else {
+          // Segue o jogador em formação
+          const offset = new THREE.Vector3(Math.cos(idx * 2) * 2.2, 0, Math.sin(idx * 2) * 2.2);
+          const dest = playerMesh.position.clone().add(offset);
+          sh.mesh.position.lerp(dest, 0.08);
+        }
+      });
+
+      // Efeitos visuais
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].life--;
+        particles[i].mesh.scale.multiplyScalar(1.05);
+        particles[i].mesh.material.opacity -= 0.05;
+        if (particles[i].life <= 0) {
+          scene.remove(particles[i].mesh);
+          particles.splice(i, 1);
+        }
+      }
+
+      updateHUD();
+      renderer.render(scene, camera);
+    }
+  </script>
+</body>
+</html>
