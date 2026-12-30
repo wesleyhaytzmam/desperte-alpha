@@ -330,4 +330,46 @@
         if (state.keys['d'] || state.keys['arrowright']) { playerMesh.position.x += spd; playerMesh.rotation.y = Math.PI / 2; moving = true; }
         if (moving) animateWalk(playerMesh, time, 1.3);
         if (state.mp < state.maxMp) state.mp = Math.min(state.maxMp, state.mp + 0.05);
-        if (state.
+        if (state.pulseRing?.userData.startedAt) {
+          const el = now - state.pulseRing.userData.startedAt;
+          if (el < 450) { state.pulseRing.scale.setScalar(1 + (el / 450) * 7); state.pulseRing.material.opacity = 0.85 * (1 - el / 450); }
+          else { scene.remove(state.pulseRing); state.pulseRing = null; }
+        }
+        if (state.zone === 'SANCTUARY') {
+          riftMinor.rotation.z += 0.02; riftDeep.rotation.z -= 0.02;
+          const dMin = Math.hypot(playerMesh.position.x - riftMinor.position.x, playerMesh.position.z - riftMinor.position.z);
+          const dDeep = Math.hypot(playerMesh.position.x - riftDeep.position.x, playerMesh.position.z - riftDeep.position.z);
+          if (dMin < 2.4) enterZone('RIFT_MINOR');
+          else if (dDeep < 2.4) { if (state.level >= 3) enterZone('RIFT_DEEP'); else showToast('Fenda Profunda exige Nível 3!'); }
+        }
+        if (state.legionActive) {
+          const active = state.vaultEchoes.filter(e => e.selected && e.mesh);
+          active.forEach((ec, idx) => {
+            const target = state.foes[idx % state.foes.length];
+            if (target && state.zone !== 'SANCTUARY') {
+              const dir = target.mesh.position.clone().sub(ec.mesh.position);
+              if (dir.length() > 1.6) { dir.normalize(); ec.mesh.position.addScaledVector(dir, 0.16); ec.mesh.rotation.y = Math.atan2(dir.x, dir.z); animateWalk(ec.mesh, time, 1.4); }
+              else if (time - lastAttackTick > 900) { target.hp -= Math.round(ec.dmg * (state.severeDomain ? 1.3 : 1)); if (target.hp <= 0) { const fIdx = state.foes.indexOf(target); if (fIdx !== -1) defeatFoe(fIdx); } }
+            } else {
+              const angle = ((idx + 1) / (active.length + 1)) * Math.PI;
+              ec.mesh.position.lerp(new THREE.Vector3(playerMesh.position.x + Math.cos(angle) * 2.4, 0, playerMesh.position.z + Math.sin(angle) * 2.2), 0.12);
+              animateWalk(ec.mesh, time, 0.7);
+            }
+          });
+          if (time - lastAttackTick > 900) lastAttackTick = time;
+        }
+        if (state.zone !== 'SANCTUARY' && now > state.stunUntil) {
+          state.foes.forEach(foe => {
+            const dir = playerMesh.position.clone().sub(foe.mesh.position);
+            if (dir.length() > 1.6) { dir.normalize(); foe.mesh.position.addScaledVector(dir, 0.068); foe.mesh.rotation.y = Math.atan2(dir.x, dir.z); animateWalk(foe.mesh, time, 0.9); }
+          });
+        }
+        camera.position.x = playerMesh.position.x; camera.position.z = playerMesh.position.z + 15; camera.lookAt(playerMesh.position.x, 0, playerMesh.position.z - 2);
+      }
+      renderer.render(scene, camera);
+    }
+    animate(0);
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+  </script>
+</body>
+</html>
