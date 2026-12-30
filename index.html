@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DESPERTE — Alpha 0.2</title>
+  <title>DESPERTE — Alpha 0.3 (Monarch Edition)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
     body { background: #050811; color: #e2e8f0; overflow: hidden; }
     canvas { display: block; }
 
-    /* Tela de Seleção de Classe */
     #class-screen {
       position: fixed; inset: 0; background: radial-gradient(circle at center, #0d162c 0%, #04070f 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 30; padding: 20px;
@@ -17,7 +16,7 @@
     #class-screen h1 {
       color: #38bdf8; font-size: 2rem; letter-spacing: 3px; text-shadow: 0 0 18px rgba(56, 189, 248, 0.6); margin-bottom: 8px;
     }
-    #class-screen p.subtitle { color: #94a3b8; font-size: 0.95rem; margin-bottom: 28px; text-align: center; }
+    #class-screen p.subtitle { color: #94a3b8; font-size: 0.95rem; margin-bottom: 28px; text-align: center; max-width: 740px; }
     .class-grid { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; max-width: 1050px; }
     .class-card {
       background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px;
@@ -29,18 +28,20 @@
     .class-card h3 { color: #38bdf8; font-size: 1.05rem; margin-bottom: 10px; }
     .class-card p { font-size: 0.8rem; color: #cbd5e1; line-height: 1.5; }
 
-    /* HUD */
     .hud-box {
-      position: fixed; background: rgba(8, 14, 28, 0.86); border: 1px solid rgba(56, 189, 248, 0.45);
+      position: fixed; background: rgba(8, 14, 28, 0.88); border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 10px; padding: 12px 16px; box-shadow: 0 0 15px rgba(2, 132, 199, 0.2); z-index: 10;
     }
-    #player-hud { top: 16px; left: 16px; width: 310px; }
-    .hud-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.92rem; margin-bottom: 8px; }
-    #zone-label { color: #38bdf8; }
+    #player-hud { top: 16px; left: 16px; width: 325px; }
+    .hud-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; gap: 8px; }
+    #zone-label { color: #38bdf8; white-space: nowrap; }
     .bar-wrap { background: #1e293b; height: 9px; border-radius: 5px; overflow: hidden; margin-bottom: 6px; }
     #hp-bar { background: #ef4444; height: 100%; width: 100%; transition: width 0.15s; }
     #mp-bar { background: #0ea5e9; height: 100%; width: 100%; transition: width 0.15s; }
     .hud-stats { display: flex; justify-content: space-between; font-size: 0.78rem; color: #cbd5e1; margin-top: 6px; }
+    .stance-tag {
+      margin-top: 6px; font-size: 0.76rem; color: #bae6fd; display: flex; justify-content: space-between;
+    }
     .shadow-pill {
       margin-top: 8px; padding: 6px 10px; background: rgba(139, 92, 246, 0.18);
       border: 1px solid rgba(167, 139, 250, 0.5); border-radius: 6px; font-size: 0.8rem;
@@ -48,72 +49,74 @@
     }
     .shadow-pill:hover { background: rgba(139, 92, 246, 0.3); }
 
-    #system-hud { top: 16px; right: 16px; width: 300px; }
+    #system-hud { top: 16px; right: 16px; width: 305px; }
     #system-hud h4 { color: #38bdf8; font-size: 0.88rem; letter-spacing: 1px; margin-bottom: 8px; }
-    #quest-text { font-size: 0.84rem; color: #e2e8f0; margin-bottom: 10px; line-height: 1.4; }
+    #quest-text { font-size: 0.84rem; color: #e2e8f0; margin-bottom: 8px; line-height: 1.4; }
     .sys-btn {
       width: 100%; padding: 8px; margin-top: 6px; background: rgba(14, 165, 233, 0.2);
       border: 1px solid #38bdf8; color: #e0f2fe; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.82rem;
     }
     .sys-btn:hover { background: rgba(14, 165, 233, 0.4); }
+    .sys-btn.danger { border-color: #f87171; background: rgba(239, 68, 68, 0.15); color: #fecaca; }
     .sys-btn.hidden { display: none; }
 
-    #ranking-hud { bottom: 68px; right: 16px; width: 240px; font-size: 0.8rem; }
+    #ranking-hud { bottom: 88px; right: 16px; width: 245px; font-size: 0.8rem; }
     #ranking-hud h4 { color: #facc15; margin-bottom: 6px; font-size: 0.82rem; }
 
     #controls-hud {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; z-index: 10; width: 95%; max-width: 820px;
+      display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; z-index: 10; width: 96%; max-width: 980px;
     }
     .key-card {
       background: rgba(8, 14, 28, 0.88); border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 8px; padding: 7px 12px; text-align: center; min-width: 118px;
+      border-radius: 8px; padding: 6px 10px; text-align: center; min-width: 104px;
     }
-    .key-card strong { display: block; font-size: 0.82rem; color: #f8fafc; }
-    .key-card span { font-size: 0.72rem; color: #94a3b8; }
+    .key-card strong { display: block; font-size: 0.78rem; color: #f8fafc; }
+    .key-card span { font-size: 0.69rem; color: #94a3b8; }
     .key-card.shadow-key { border-color: rgba(168, 85, 247, 0.65); }
     .key-card.shadow-key strong { color: #d8b4fe; }
 
-    /* Feedback flutuante */
     #toast {
-      position: fixed; top: 115px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92); border: 1px solid #a855f7; color: #f3e8ff;
+      position: fixed; top: 120px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94); border: 1px solid #a855f7; color: #f3e8ff;
       padding: 8px 18px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
       opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 20;
     }
 
-    /* Modal do Exército das Sombras (TAB) */
     #army-modal {
-      position: fixed; inset: 0; background: rgba(3, 6, 15, 0.78);
+      position: fixed; inset: 0; background: rgba(3, 6, 15, 0.8);
       display: none; align-items: center; justify-content: center; z-index: 25;
     }
     #army-modal.open { display: flex; }
     .army-panel {
       background: #0b1224; border: 1px solid #a855f7; border-radius: 12px;
-      width: 440px; max-width: 92vw; padding: 20px; box-shadow: 0 0 30px rgba(168, 85, 247, 0.35);
+      width: 470px; max-width: 94vw; padding: 20px; box-shadow: 0 0 30px rgba(168, 85, 247, 0.35);
     }
     .army-panel h3 { color: #d8b4fe; margin-bottom: 4px; letter-spacing: 1px; }
-    .army-panel p.desc { font-size: 0.8rem; color: #94a3b8; margin-bottom: 14px; }
-    #shadow-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .army-panel p.desc { font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px; }
+    #shadow-list { max-height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
     .shadow-item {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 9px 12px; border-radius: 8px; font-size: 0.84rem;
+      padding: 9px 12px; border-radius: 8px; font-size: 0.83rem;
     }
-    .shadow-item.selected { border-color: #a855f7; background: rgba(88, 28, 135, 0.25); }
+    .shadow-item.selected { border-color: #a855f7; background: rgba(88, 28, 135, 0.28); }
+    .promote-btn {
+      padding: 4px 8px; border-radius: 6px; border: 1px solid #c084fc;
+      background: rgba(126, 34, 206, 0.35); color: #f3e8ff; font-size: 0.74rem; cursor: pointer;
+    }
+    .promote-btn:hover { background: rgba(147, 51, 234, 0.6); }
     .army-actions { display: flex; gap: 8px; }
   </style>
 </head>
 <body>
 
-  <!-- Seleção de Classe -->
   <div id="class-screen">
     <h1>[ O SISTEMA DESPERTOU ]</h1>
-    <p class="subtitle">Escolha sua Classe Inicial. Extraia sombras com <b>E</b>, invoque ou recolha com <b>R</b> e gerencie seu exército com <b>TAB</b>.</p>
+    <p class="subtitle">Escolha sua classe. Extraia sombras com <b>E</b>, invoque ou recolha com <b>R</b>, gerencie e promova com <b>TAB</b>, esquive com <b>Shift</b>, troque postura com <b>F</b> e use Pulsação com <b>X</b>.</p>
     <div class="class-grid" id="class-grid"></div>
   </div>
 
-  <!-- HUD Principal -->
   <div id="player-hud" class="hud-box" style="display:none;">
     <div class="hud-header">
       <span id="player-title">Assassino — Nv. 1</span>
@@ -126,43 +129,51 @@
       <span id="mp-text">MP: 80/80</span>
       <span id="score-text">Pontos: 0</span>
     </div>
-    <div class="shadow-pill" id="shadow-hud-btn" title="Clique ou aperte TAB para escolher quais sombras invocar">
+    <div class="stance-tag">
+      <span id="stance-text">Postura: Agilidade (F)</span>
+      <span id="rank-hunter-text">Caçador Rank E</span>
+    </div>
+    <div class="shadow-pill" id="shadow-hud-btn" title="Clique ou aperte TAB para escolher e promover sombras">
       <span id="shadow-count-text">Invocadas: 0/3 | Guardadas: 0</span>
-      <span>[TAB] Gerenciar</span>
+      <span>[TAB] Exército</span>
     </div>
   </div>
 
   <div id="system-hud" class="hud-box" style="display:none;">
     <h4>[ JANELA DO SISTEMA ]</h4>
-    <div id="quest-text">Missão Diária: Derrote 3 monstros na Dungeon Rank E (0/3)</div>
+    <div id="quest-text">Missão Diária: Derrote 3 monstros na Dungeon (0/3)</div>
     <button id="claim-btn" class="sys-btn hidden">Resgatar Recompensa (+1 Nível & +1 Vaga)</button>
     <button id="hub-btn" class="sys-btn hidden">Voltar para o Hub</button>
+    <button id="reset-save-btn" class="sys-btn danger">Resetar Save Local</button>
   </div>
 
   <div id="ranking-hud" class="hud-box" style="display:none;">
     <h4>🏆 RANKING CAÇADORES (ALPHA)</h4>
     <div id="ranking-info">#1 Jogador — 0 pts</div>
+    <div id="portal-hint" style="margin-top:6px;color:#94a3b8;font-size:0.74rem;">Azul: Rank E | Roxo (Nv. 3+): Rank C</div>
   </div>
 
   <div id="toast"></div>
 
   <div id="controls-hud" style="display:none;">
     <div class="key-card"><strong>WASD / Setas</strong><span>Mover</span></div>
+    <div class="key-card"><strong>Shift</strong><span>Esquiva (Dash)</span></div>
     <div class="key-card"><strong>Espaço / Clique</strong><span>Ataque Básico</span></div>
-    <div class="key-card"><strong>Tecla Q</strong><span>Habilidade (25 MP)</span></div>
-    <div class="key-card shadow-key"><strong>Tecla E</strong><span>Erga-se (Guardar)</span></div>
-    <div class="key-card shadow-key"><strong>Tecla R</strong><span>Invocar / Recolher</span></div>
-    <div class="key-card shadow-key"><strong>Tecla TAB</strong><span>Escolher Sombras</span></div>
+    <div class="key-card"><strong>Q</strong><span>Habilidade (25 MP)</span></div>
+    <div class="key-card shadow-key"><strong>X</strong><span>Pulsação (30 MP)</span></div>
+    <div class="key-card shadow-key"><strong>F</strong><span>Postura Monarca</span></div>
+    <div class="key-card shadow-key"><strong>E</strong><span>Erga-se (Guardar)</span></div>
+    <div class="key-card shadow-key"><strong>R</strong><span>Invocar / Recolher</span></div>
+    <div class="key-card shadow-key"><strong>TAB</strong><span>Exército & Rank</span></div>
   </div>
 
-  <!-- Modal Exército das Sombras -->
   <div id="army-modal">
     <div class="army-panel">
       <h3>[ EXÉRCITO DAS SOMBRAS ]</h3>
-      <p class="desc" id="army-cap-desc">Marque quais sombras sairão quando você apertar R (Limite ativo: 3).</p>
+      <p class="desc" id="army-cap-desc">Marque sombras para R e promova ranks gastando 600 pts.</p>
       <div id="shadow-list"></div>
       <div class="army-actions">
-        <button id="toggle-summon-modal-btn" class="sys-btn">Invocar / Recolher Agora (R)</button>
+        <button id="toggle-summon-modal-btn" class="sys-btn">Invocar / Recolher (R)</button>
         <button id="close-army-btn" class="sys-btn">Fechar (TAB)</button>
       </div>
     </div>
@@ -170,9 +181,13 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
+    const SAVE_KEY = 'desperte_alpha_03_save';
+    const RANK_ORDER = ['E', 'D', 'C', 'B', 'A', 'S'];
+    const RANK_SCALE = { E: 0.88, D: 1.04, C: 1.16, B: 1.28, A: 1.4, S: 1.55 };
+
     const CLASSES = [
-      { id: 'tank', name: 'Guerreiro / Tanque', hp: 160, mp: 50, dmg: 24, speed: 0.14, range: 2.6, special: 'Golpe Sísmico', color: 0x3b82f6 },
-      { id: 'assassin', name: 'Assassino', hp: 105, mp: 80, dmg: 32, speed: 0.21, range: 2.4, special: 'Corte Sombrio', color: 0x6366f1 },
+      { id: 'tank', name: 'Guerreiro / Tanque', hp: 160, mp: 50, dmg: 24, speed: 0.14, range: 2.7, special: 'Golpe Sísmico', color: 0x3b82f6 },
+      { id: 'assassin', name: 'Assassino', hp: 105, mp: 80, dmg: 32, speed: 0.21, range: 2.5, special: 'Corte Sombrio', color: 0x6366f1 },
       { id: 'archer', name: 'Arqueiro', hp: 110, mp: 85, dmg: 28, speed: 0.17, range: 7.5, special: 'Chuva de Flechas', color: 0x10b981 },
       { id: 'mage', name: 'Mago', hp: 95, mp: 140, dmg: 36, speed: 0.15, range: 8.5, special: 'Explosão Arcana', color: 0x06b6d4 },
       { id: 'healer', name: 'Curandeiro', hp: 130, mp: 120, dmg: 20, speed: 0.16, range: 5.5, special: 'Luz Restauradora', color: 0xf59e0b }
@@ -186,17 +201,55 @@
       mp: 80, maxMp: 80,
       dmg: 25,
       score: 0,
-      zone: 'HUB', // 'HUB' ou 'DUNGEON_E'
+      zone: 'HUB', // 'HUB' | 'DUNGEON_E' | 'DUNGEON_C'
       questKills: 0,
       questTarget: 3,
       questCompleted: false,
       maxActiveShadows: 3,
-      armySummoned: false, // Começa recolhido! Só sai quando aperta R
-      storedShadows: [],   // { id, name, rank, dmg, selected, mesh }
+      armySummoned: false,
+      monarchStance: false,
+      dashUntil: 0,
+      dashCooldownUntil: 0,
+      stunUntil: 0,
+      storedShadows: [],
       enemies: [],
       corpses: [],
+      pulseRing: null,
       keys: {}
     };
+
+    function getHunterRank() {
+      if (state.level >= 10) return 'S';
+      if (state.level >= 7) return 'A';
+      if (state.level >= 5) return 'B';
+      if (state.level >= 3) return 'C';
+      if (state.level >= 2) return 'D';
+      return 'E';
+    }
+
+    function saveProgress() {
+      if (!state.cls) return;
+      const payload = {
+        classId: state.cls.id,
+        level: state.level,
+        score: state.score,
+        maxActiveShadows: state.maxActiveShadows,
+        questKills: state.questKills,
+        questCompleted: state.questCompleted,
+        monarchStance: state.monarchStance,
+        storedShadows: state.storedShadows.map(s => ({
+          id: s.id, name: s.name, rank: s.rank, dmg: s.dmg, selected: s.selected
+        }))
+      };
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(payload)); } catch (_) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
 
     // Cena Three.js
     const scene = new THREE.Scene();
@@ -209,79 +262,121 @@
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // Protege o notebook contra superaquecimento
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     document.body.appendChild(renderer.domElement);
 
-    const ambientLight = new THREE.AmbientLight(0x94a3b8, 1.2);
-    scene.add(ambientLight);
+    scene.add(new THREE.AmbientLight(0x94a3b8, 1.2));
     const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.4);
     dirLight.position.set(10, 20, 10);
     scene.add(dirLight);
+    scene.add(new THREE.GridHelper(60, 30, 0x1e3a8a, 0x0f172a));
 
-    const grid = new THREE.GridHelper(60, 30, 0x1e3a8a, 0x0f172a);
-    scene.add(grid);
+    function createHumanoidMesh({ color, emissive = 0x000000, emissiveIntensity = 0, scale = 1, isBeast = false }) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity, roughness: 0.55 });
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: emissive ? 0xc084fc : 0xe2e8f0,
+        emissive: emissive || 0x000000,
+        emissiveIntensity: emissive ? emissiveIntensity * 0.85 : 0
+      });
 
-    // Jogador
-    const playerGeo = new THREE.BoxGeometry(1.1, 1.8, 1.1);
-    const playerMat = new THREE.MeshStandardMaterial({ color: 0x6366f1 });
-    const playerMesh = new THREE.Mesh(playerGeo, playerMat);
-    playerMesh.position.y = 0.9;
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.42), mat);
+      torso.position.y = isBeast ? 0.62 : 1.02;
+      group.add(torso);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.46), accentMat);
+      head.position.set(0, isBeast ? 1.02 : 1.62, isBeast ? 0.25 : 0);
+      group.add(head);
+
+      const armGeo = new THREE.BoxGeometry(0.22, 0.62, 0.24);
+      const leftArm = new THREE.Mesh(armGeo, mat);
+      leftArm.position.set(-0.52, isBeast ? 0.55 : 1.0, 0);
+      const rightArm = new THREE.Mesh(armGeo, mat);
+      rightArm.position.set(0.52, isBeast ? 0.55 : 1.0, 0);
+      group.add(leftArm, rightArm);
+
+      const legGeo = new THREE.BoxGeometry(0.25, 0.65, 0.28);
+      const leftLeg = new THREE.Mesh(legGeo, mat);
+      leftLeg.position.set(-0.2, 0.32, 0);
+      const rightLeg = new THREE.Mesh(legGeo, mat);
+      rightLeg.position.set(0.2, 0.32, 0);
+      group.add(leftLeg, rightLeg);
+
+      group.userData = { leftLeg, rightLeg, phase: Math.random() * Math.PI * 2 };
+      group.scale.setScalar(scale);
+      return group;
+    }
+
+    function animateWalk(group, time, speedFactor = 1) {
+      const u = group.userData;
+      if (!u || !u.leftLeg) return;
+      const swing = Math.sin(time * 0.012 * speedFactor + u.phase) * 0.45;
+      u.leftLeg.rotation.x = swing;
+      u.rightLeg.rotation.x = -swing;
+    }
+
+    function setMeshHighlight(group, hex) {
+      group.traverse((child) => {
+        if (child.isMesh && child.material && child.material.emissive) {
+          child.material.emissive.setHex(hex);
+        }
+      });
+    }
+
+    const playerMesh = createHumanoidMesh({ color: 0x6366f1, scale: 1.05 });
     scene.add(playerMesh);
 
-    // Portais do Hub
     const portalsGroup = new THREE.Group();
     scene.add(portalsGroup);
-
-    function createPortal(x, z, color, active) {
-      const geo = new THREE.TorusGeometry(1.6, 0.18, 12, 32);
-      const mat = new THREE.MeshBasicMaterial({ color });
-      const mesh = new THREE.Mesh(geo, mat);
+    function createPortal(x, z, color) {
+      const mesh = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.18, 12, 32), new THREE.MeshBasicMaterial({ color }));
       mesh.position.set(x, 2.2, z);
-      mesh.userData = { active };
       portalsGroup.add(mesh);
       return mesh;
     }
-    const portalE = createPortal(-5.5, -7, 0x38bdf8, true);
-    createPortal(0, -8, 0x334155, false);
-    createPortal(5.5, -7, 0x334155, false);
+    const portalE = createPortal(-5.5, -7, 0x38bdf8);
+    const portalC = createPortal(0, -8, 0xa855f7);
+    createPortal(5.5, -7, 0x334155);
 
-    // Toast visual
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.style.opacity = '1';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2300);
     }
 
-    // Atualizar HUD
+    function updatePortalColors() {
+      const unlockedC = state.level >= 3;
+      portalC.material.color.setHex(unlockedC ? 0xa855f7 : 0x334155);
+    }
+
     function updateHUD() {
       if (!state.cls) return;
+      const zoneNames = { HUB: 'HUB (Praça)', DUNGEON_E: 'DUNGEON RANK E', DUNGEON_C: 'DUNGEON RANK C' };
       document.getElementById('player-title').textContent = `${state.cls.name} — Nv. ${state.level}`;
-      document.getElementById('zone-label').textContent = state.zone === 'HUB' ? 'HUB (Praça)' : 'DUNGEON RANK E';
+      document.getElementById('zone-label').textContent = zoneNames[state.zone];
       document.getElementById('hp-bar').style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
       document.getElementById('mp-bar').style.width = `${Math.max(0, (state.mp / state.maxMp) * 100)}%`;
       document.getElementById('hp-text').textContent = `HP: ${Math.ceil(state.hp)}/${state.maxHp}`;
       document.getElementById('mp-text').textContent = `MP: ${Math.ceil(state.mp)}/${state.maxMp}`;
       document.getElementById('score-text').textContent = `Pontos: ${state.score}`;
+      document.getElementById('stance-text').textContent = state.monarchStance ? 'Postura: Monarca (+30% Dano)' : 'Postura: Agilidade (+Velocidade)';
+      document.getElementById('rank-hunter-text').textContent = `Caçador Rank ${getHunterRank()}`;
 
       const activeCount = state.armySummoned ? state.storedShadows.filter(s => s.selected).length : 0;
       document.getElementById('shadow-count-text').textContent =
         `Invocadas: ${activeCount}/${state.maxActiveShadows} | Guardadas: ${state.storedShadows.length}`;
-
       document.getElementById('ranking-info').textContent = `#1 ${state.cls.name} — ${state.score} pts`;
 
-      const questEl = document.getElementById('quest-text');
-      const claimBtn = document.getElementById('claim-btn');
-      const hubBtn = document.getElementById('hub-btn');
-
-      questEl.textContent = `Missão Diária: Derrote ${state.questTarget} monstros na Dungeon Rank E (${Math.min(state.questKills, state.questTarget)}/${state.questTarget})`;
-      claimBtn.classList.toggle('hidden', !state.questCompleted);
-      hubBtn.classList.toggle('hidden', state.zone === 'HUB');
+      document.getElementById('quest-text').textContent =
+        `Missão Diária: Derrote ${state.questTarget} monstros (${Math.min(state.questKills, state.questTarget)}/${state.questTarget})`;
+      document.getElementById('claim-btn').classList.toggle('hidden', !state.questCompleted);
+      document.getElementById('hub-btn').classList.toggle('hidden', state.zone === 'HUB');
+      updatePortalColors();
     }
 
-    // Limpar inimigos e corpos
     function clearEntities() {
       state.enemies.forEach(e => scene.remove(e.mesh));
       state.corpses.forEach(c => scene.remove(c.mesh));
@@ -289,20 +384,22 @@
       state.corpses = [];
     }
 
-    // Gerenciar visibilidade das sombras invocadas
     function syncShadowMeshes() {
+      const aura = state.monarchStance ? 0x7e22ce : 0x4c1d95;
       state.storedShadows.forEach((sh) => {
         if (state.armySummoned && sh.selected) {
           if (!sh.mesh) {
-            const geo = new THREE.BoxGeometry(0.85, 1.5, 0.85);
-            const mat = new THREE.MeshStandardMaterial({ color: 0x7e22ce, emissive: 0x4c1d95, emissiveIntensity: 0.7 });
-            sh.mesh = new THREE.Mesh(geo, mat);
-            sh.mesh.position.set(
-              playerMesh.position.x + (Math.random() - 0.5) * 3,
-              0.75,
-              playerMesh.position.z + (Math.random() - 0.5) * 3
-            );
+            sh.mesh = createHumanoidMesh({
+              color: 0x7e22ce,
+              emissive: aura,
+              emissiveIntensity: state.monarchStance ? 1.0 : 0.7,
+              scale: RANK_SCALE[sh.rank] || 1,
+              isBeast: sh.name.includes('Lobo') || sh.name.includes('Arauto')
+            });
+            sh.mesh.position.set(playerMesh.position.x + (Math.random() - 0.5) * 3, 0, playerMesh.position.z + (Math.random() - 0.5) * 3);
             scene.add(sh.mesh);
+          } else {
+            setMeshHighlight(sh.mesh, aura);
           }
         } else if (sh.mesh) {
           scene.remove(sh.mesh);
@@ -312,55 +409,82 @@
       updateHUD();
     }
 
-    // Alternar Invocar / Recolher (Tecla R)
     function toggleArmy() {
       if (state.storedShadows.length === 0) {
-        showToast('Nenhuma sombra guardada ainda. Derrote um inimigo e aperte E!');
+        showToast('Nenhuma sombra guardada. Derrote um inimigo e aperte E!');
         return;
       }
       const selectedCount = state.storedShadows.filter(s => s.selected).length;
       if (!state.armySummoned && selectedCount === 0) {
-        showToast('Nenhuma sombra marcada para invocação. Aperte TAB para escolher.');
+        showToast('Marque sombras em TAB antes de invocar.');
         return;
       }
       state.armySummoned = !state.armySummoned;
       syncShadowMeshes();
-      showToast(state.armySummoned ? 'ERGA-SE! Sombras invocadas para a batalha.' : 'Sombras recolhidas para sua sombra.');
+      showToast(state.armySummoned ? 'ERGA-SE! Sombras invocadas.' : 'Sombras recolhidas para sua sombra.');
     }
 
-    // Modal de seleção de sombras (Tecla TAB)
+    function promoteShadow(shadowId) {
+      const cost = 600;
+      const sh = state.storedShadows.find(s => s.id === shadowId);
+      if (!sh) return;
+      const idx = RANK_ORDER.indexOf(sh.rank);
+      if (idx === -1 || idx >= RANK_ORDER.length - 1) {
+        showToast('Esta sombra já está no Rank S máximo!');
+        return;
+      }
+      if (state.score < cost) {
+        showToast(`Pontos insuficientes (precisa de ${cost} pts para promover).`);
+        return;
+      }
+      state.score -= cost;
+      sh.rank = RANK_ORDER[idx + 1];
+      sh.dmg = Math.round(sh.dmg * 1.35);
+      if (sh.mesh) { scene.remove(sh.mesh); sh.mesh = null; }
+      syncShadowMeshes();
+      renderArmyModal();
+      saveProgress();
+      showToast(`${sh.name} promovido para Rank ${sh.rank}!`);
+    }
+
     function renderArmyModal() {
       const listEl = document.getElementById('shadow-list');
       const selectedCount = state.storedShadows.filter(s => s.selected).length;
       document.getElementById('army-cap-desc').textContent =
-        `Escolha quais sombras invocar com R (${selectedCount}/${state.maxActiveShadows} vagas ativas | ${state.storedShadows.length} guardadas).`;
+        `Ativas: ${selectedCount}/${state.maxActiveShadows} | Guardadas: ${state.storedShadows.length} | Promoção: 600 pts`;
 
       listEl.innerHTML = '';
       if (state.storedShadows.length === 0) {
-        listEl.innerHTML = '<p style="color:#94a3b8;font-size:0.84rem;">Seu exército está vazio. Entre no portal azul, derrote monstros e use E para extrair.</p>';
+        listEl.innerHTML = '<p style="color:#94a3b8;font-size:0.84rem;">Exército vazio. Entre no portal e use E após abater inimigos.</p>';
         return;
       }
 
       state.storedShadows.forEach((sh, idx) => {
         const row = document.createElement('div');
         row.className = `shadow-item ${sh.selected ? 'selected' : ''}`;
+        const canPromote = RANK_ORDER.indexOf(sh.rank) < RANK_ORDER.length - 1;
         row.innerHTML = `
           <div>
             <strong>#${idx + 1} ${sh.name}</strong>
             <div style="font-size:0.75rem;color:#c4b5fd;">Rank ${sh.rank} • Dano: ${sh.dmg}</div>
           </div>
-          <label style="cursor:pointer;display:flex;align-items:center;gap:6px;">
-            <input type="checkbox" ${sh.selected ? 'checked' : ''} />
-            <span>Invocar</span>
-          </label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${canPromote ? `<button class="promote-btn" data-id="${sh.id}">Rank ↑</button>` : '<span style="font-size:0.72rem;color:#facc15;">MAX</span>'}
+            <label style="cursor:pointer;display:flex;align-items:center;gap:4px;">
+              <input type="checkbox" ${sh.selected ? 'checked' : ''} />
+              <span>R</span>
+            </label>
+          </div>
         `;
-        const checkbox = row.querySelector('input');
-        checkbox.addEventListener('change', () => {
-          if (checkbox.checked) {
-            const currentSelected = state.storedShadows.filter(s => s.selected).length;
-            if (currentSelected >= state.maxActiveShadows) {
-              checkbox.checked = false;
-              showToast(`Limite máximo de ${state.maxActiveShadows} sombras ativas atingido!`);
+        const promoBtn = row.querySelector('.promote-btn');
+        if (promoBtn) promoBtn.addEventListener('click', () => promoteShadow(sh.id));
+
+        const cb = row.querySelector('input');
+        cb.addEventListener('change', () => {
+          if (cb.checked) {
+            if (state.storedShadows.filter(s => s.selected).length >= state.maxActiveShadows) {
+              cb.checked = false;
+              showToast(`Limite de ${state.maxActiveShadows} sombras ativas!`);
               return;
             }
             sh.selected = true;
@@ -370,6 +494,7 @@
           renderArmyModal();
           if (state.armySummoned) syncShadowMeshes();
           else updateHUD();
+          saveProgress();
         });
         listEl.appendChild(row);
       });
@@ -382,51 +507,55 @@
       modal.classList.toggle('open', willOpen);
     }
 
-    // Troca de Zona (HUB <-> DUNGEON RANK E)
     function enterZone(zoneName) {
       clearEntities();
       state.zone = zoneName;
-      playerMesh.position.set(0, 0.9, 4);
-
-      // Ao entrar no portal ou voltar ao Hub, as sombras entram recolhidas para não poluir!
+      playerMesh.position.set(0, 0, 4);
       state.armySummoned = false;
       syncShadowMeshes();
 
       if (zoneName === 'HUB') {
         portalsGroup.visible = true;
-        showToast('Você retornou ao HUB (Praça). Sombras guardadas.');
+        showToast('HUB (Praça). Sombras guardadas.');
       } else {
         portalsGroup.visible = false;
-        spawnWaveRankE();
-        showToast('Dungeon Rank E iniciada! Aperte R se quiser chamar suas sombras.');
+        spawnWave(zoneName === 'DUNGEON_C' ? 'C' : 'E');
+        showToast(`Dungeon Rank ${zoneName === 'DUNGEON_C' ? 'C' : 'E'} iniciada!`);
       }
       updateHUD();
     }
 
-    function spawnWaveRankE() {
-      const positions = [[-5, -4], [0, -6], [5, -4], [-3, -9], [3, -9]];
-      positions.forEach(([x, z], i) => {
-        const geo = new THREE.BoxGeometry(1.2, 1.4, 1.2);
-        const mat = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.set(x, 0.7, z);
+    function spawnWave(rank) {
+      const isC = rank === 'C';
+      const coords = [[-5, -4], [0, -6], [5, -4], [-3, -9], [3, -9]];
+      coords.forEach(([x, z], i) => {
+        const isBoss = i === 3;
+        const mesh = createHumanoidMesh({
+          color: isC ? (isBoss ? 0x6b21a8 : 0x9333ea) : (isBoss ? 0x991b1b : 0xdc2626),
+          scale: isBoss ? (isC ? 1.35 : 1.15) : (isC ? 1.05 : 0.92),
+          isBeast: isBoss
+        });
+        mesh.position.set(x, 0, z);
         scene.add(mesh);
         state.enemies.push({
           mesh,
-          name: i === 3 ? 'Lobo de Aço Alfa' : 'Goblin das Sombras',
-          rank: i === 3 ? 'D' : 'E',
-          hp: i === 3 ? 90 : 60,
-          maxHp: i === 3 ? 90 : 60,
-          dmg: i === 3 ? 12 : 7
+          name: isBoss ? (isC ? 'Arauto das Sombras' : 'Lobo de Aço Alfa') : (isC ? 'Cavaleiro Negro' : 'Goblin das Sombras'),
+          rank: isBoss ? (isC ? 'B' : 'D') : (isC ? 'C' : 'E'),
+          hp: isC ? (isBoss ? 170 : 110) : (isBoss ? 95 : 60),
+          dmg: isC ? (isBoss ? 20 : 13) : (isBoss ? 12 : 7)
         });
       });
     }
 
-    // Combate e Extração
+    function getEffectiveDmg(mult = 1) {
+      const stanceMult = state.monarchStance ? 1.3 : 1.0;
+      return Math.round(state.dmg * mult * stanceMult);
+    }
+
     function performAttack(isSkill) {
       if (!state.started || state.zone === 'HUB') return;
       if (isSkill) {
-        if (state.mp < 25) { showToast('MP insuficiente (precisa de 25 MP).'); return; }
+        if (state.mp < 25) { showToast('MP insuficiente (25 MP).'); return; }
         state.mp -= 25;
         if (state.cls.id === 'healer') {
           state.hp = Math.min(state.maxHp, state.hp + 45);
@@ -434,26 +563,59 @@
         }
       }
 
-      const multiplier = isSkill ? 2.1 : 1.0;
-      const range = isSkill ? state.cls.range + 2.2 : state.cls.range;
+      const range = isSkill ? state.cls.range + 2.4 : state.cls.range;
       let hitAny = false;
-
       for (let i = state.enemies.length - 1; i >= 0; i--) {
         const enemy = state.enemies[i];
-        const dist = playerMesh.position.distanceTo(enemy.mesh.position);
-        if (dist <= range) {
+        if (playerMesh.position.distanceTo(enemy.mesh.position) <= range) {
           hitAny = true;
-          enemy.hp -= Math.round(state.dmg * multiplier);
-          enemy.mesh.material.emissive.setHex(0xffffff);
-          setTimeout(() => { if (enemy.mesh) enemy.mesh.material.emissive.setHex(0x000000); }, 90);
-
-          if (enemy.hp <= 0) {
-            killEnemy(i);
-          }
+          enemy.hp -= getEffectiveDmg(isSkill ? 2.1 : 1.0);
+          setMeshHighlight(enemy.mesh, 0xffffff);
+          setTimeout(() => { if (enemy.mesh) setMeshHighlight(enemy.mesh, 0x000000); }, 90);
+          if (enemy.hp <= 0) killEnemy(i);
         }
       }
       if (!hitAny && isSkill) showToast(`${state.cls.special} ativado!`);
       updateHUD();
+    }
+
+    function castShadowPulse(now) {
+      if (!state.started || state.zone === 'HUB') return;
+      if (state.mp < 30) { showToast('MP insuficiente para Pulsação (30 MP).'); return; }
+      state.mp -= 30;
+      state.stunUntil = now + 1200;
+
+      if (!state.pulseRing) {
+        state.pulseRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.4, 0.9, 28),
+          new THREE.MeshBasicMaterial({ color: 0xa855f7, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+        );
+        state.pulseRing.rotation.x = -Math.PI / 2;
+        scene.add(state.pulseRing);
+      }
+      state.pulseRing.position.set(playerMesh.position.x, 0.12, playerMesh.position.z);
+      state.pulseRing.scale.setScalar(1);
+      state.pulseRing.userData = { startedAt: now };
+
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const en = state.enemies[i];
+        const dist = playerMesh.position.distanceTo(en.mesh.position);
+        if (dist <= 6.5) {
+          en.hp -= getEffectiveDmg(1.3);
+          setMeshHighlight(en.mesh, 0xa855f7);
+          setTimeout(() => { if (en.mesh) setMeshHighlight(en.mesh, 0x000000); }, 250);
+          if (en.hp <= 0) killEnemy(i);
+        }
+      }
+      showToast('Pulsação das Sombras! Inimigos atordoados.');
+      updateHUD();
+    }
+
+    function triggerDash(now) {
+      if (!state.started || now < state.dashCooldownUntil) return;
+      state.dashUntil = now + 180;
+      state.dashCooldownUntil = now + 1100;
+      showToast('Esquiva Sombria!');
     }
 
     function killEnemy(index) {
@@ -462,196 +624,219 @@
       scene.remove(enemy.mesh);
       state.enemies.splice(index, 1);
 
-      // Cria marca no chão para extrair com E
-      const cGeo = new THREE.CylinderGeometry(0.7, 0.7, 0.15, 16);
-      const cMat = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
-      const cMesh = new THREE.Mesh(cGeo, cMat);
+      const cMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.15, 16), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
       cMesh.position.set(pos.x, 0.08, pos.z);
       scene.add(cMesh);
       state.corpses.push({ mesh: cMesh, name: enemy.name, rank: enemy.rank, dmg: Math.round(enemy.dmg * 1.6) });
 
-      state.score += 300;
+      state.score += enemy.rank === 'B' ? 600 : 300;
       state.questKills += 1;
-      if (state.questKills >= state.questTarget) {
-        state.questCompleted = true;
-      }
+      if (state.questKills >= state.questTarget) state.questCompleted = true;
+
       if (state.enemies.length === 0) {
-        setTimeout(() => { if (state.zone === 'DUNGEON_E') spawnWaveRankE(); }, 1800);
+        const rk = state.zone === 'DUNGEON_C' ? 'C' : 'E';
+        setTimeout(() => { if (state.zone !== 'HUB') spawnWave(rk); }, 1800);
       }
       updateHUD();
+      saveProgress();
     }
 
-    // Tecla E: Extrair e GUARDAR na sombra (sem poluir a tela)
     function extractShadow() {
-      if (state.corpses.length === 0) {
-        showToast('Nenhum inimigo abatido por perto para extrair (E).');
-        return;
-      }
       let closestIdx = -1;
       let minDist = 3.5;
       state.corpses.forEach((c, idx) => {
         const d = playerMesh.position.distanceTo(c.mesh.position);
         if (d < minDist) { minDist = d; closestIdx = idx; }
       });
-
       if (closestIdx === -1) {
-        showToast('Aproxime-se do círculo roxo do inimigo abatido e aperte E.');
+        showToast('Aproxime-se do círculo roxo e aperte E.');
         return;
       }
-
       const corpse = state.corpses[closestIdx];
       scene.remove(corpse.mesh);
       state.corpses.splice(closestIdx, 1);
 
-      const currentSelected = state.storedShadows.filter(s => s.selected).length;
-      const autoSelect = currentSelected < state.maxActiveShadows;
-
+      const autoSelect = state.storedShadows.filter(s => s.selected).length < state.maxActiveShadows;
       state.storedShadows.push({
         id: Date.now() + Math.random(),
-        name: corpse.name,
-        rank: corpse.rank,
-        dmg: corpse.dmg,
-        selected: autoSelect, // Já deixa pré-marcada se houver vaga livre
-        mesh: null
+        name: corpse.name, rank: corpse.rank, dmg: corpse.dmg,
+        selected: autoSelect, mesh: null
       });
-
       state.score += 200;
-      showToast(`Sombra "${corpse.name}" extraída e GUARDADA! Aperte R para invocar.`);
+      showToast(`Sombra "${corpse.name}" (${corpse.rank}) guardada!`);
+      updateHUD();
+      saveProgress();
+    }
+
+    function applyClassStats(cls, saved) {
+      state.cls = cls;
+      state.level = saved ? saved.level : 1;
+      state.score = saved ? saved.score : 0;
+      state.maxActiveShadows = saved ? saved.maxActiveShadows : 3;
+      state.questKills = saved ? saved.questKills : 0;
+      state.questCompleted = saved ? saved.questCompleted : false;
+      state.monarchStance = saved ? !!saved.monarchStance : false;
+      state.storedShadows = saved && Array.isArray(saved.storedShadows)
+        ? saved.storedShadows.map(s => ({ ...s, mesh: null }))
+        : [];
+
+      state.maxHp = cls.hp + (state.level - 1) * 30;
+      state.hp = state.maxHp;
+      state.maxMp = cls.mp + (state.level - 1) * 15;
+      state.mp = state.maxMp;
+      state.dmg = cls.dmg + (state.level - 1) * 6;
+
+      playerMesh.traverse((child) => {
+        if (child.isMesh && child.material && child.position.y < 1.45) child.material.color.setHex(cls.color);
+      });
+      state.started = true;
+      document.getElementById('class-screen').style.display = 'none';
+      document.getElementById('player-hud').style.display = 'block';
+      document.getElementById('system-hud').style.display = 'block';
+      document.getElementById('ranking-hud').style.display = 'block';
+      document.getElementById('controls-hud').style.display = 'flex';
       updateHUD();
     }
 
-    // Botões de UI
     document.getElementById('claim-btn').addEventListener('click', () => {
       if (!state.questCompleted) return;
       state.level += 1;
-      state.maxHp += 30;
-      state.hp = state.maxHp;
-      state.maxMp += 15;
-      state.mp = state.maxMp;
+      state.maxHp += 30; state.hp = state.maxHp;
+      state.maxMp += 15; state.mp = state.maxMp;
       state.dmg += 6;
-      state.maxActiveShadows += 1; // Libera mais 1 vaga ativa ao subir de nível!
-      state.questKills = 0;
-      state.questCompleted = false;
-      showToast(`Nível ${state.level}! Limite de sombras ativas subiu para ${state.maxActiveShadows}.`);
+      state.maxActiveShadows += 1;
+      state.questKills = 0; state.questCompleted = false;
+      showToast(`Nível ${state.level}! Vagas: ${state.maxActiveShadows}.`);
       updateHUD();
+      saveProgress();
+    });
+
+    document.getElementById('reset-save-btn').addEventListener('click', () => {
+      try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+      location.reload();
     });
 
     document.getElementById('hub-btn').addEventListener('click', () => enterZone('HUB'));
     document.getElementById('shadow-hud-btn').addEventListener('click', toggleArmyModal);
     document.getElementById('close-army-btn').addEventListener('click', toggleArmyModal);
-    document.getElementById('toggle-summon-modal-btn').addEventListener('click', () => {
-      toggleArmy();
-      renderArmyModal();
-    });
+    document.getElementById('toggle-summon-modal-btn').addEventListener('click', () => { toggleArmy(); renderArmyModal(); });
 
-    // Montar Cards de Classe
     const gridEl = document.getElementById('class-grid');
     CLASSES.forEach(cls => {
       const card = document.createElement('div');
       card.className = 'class-card';
-      card.innerHTML = `
-        <h3>${cls.name}</h3>
-        <p>HP: ${cls.hp} | MP: ${cls.mp}<br>Dano: ${cls.dmg}<br>Especial: ${cls.special}</p>
-      `;
-      card.addEventListener('click', () => {
-        state.cls = cls;
-        state.maxHp = cls.hp; state.hp = cls.hp;
-        state.maxMp = cls.mp; state.mp = cls.mp;
-        state.dmg = cls.dmg;
-        playerMat.color.setHex(cls.color);
-        state.started = true;
-
-        document.getElementById('class-screen').style.display = 'none';
-        document.getElementById('player-hud').style.display = 'block';
-        document.getElementById('system-hud').style.display = 'block';
-        document.getElementById('ranking-hud').style.display = 'block';
-        document.getElementById('controls-hud').style.display = 'flex';
-        updateHUD();
-      });
+      card.innerHTML = `<h3>${cls.name}</h3><p>HP: ${cls.hp} | MP: ${cls.mp}<br>Dano: ${cls.dmg}<br>Especial: ${cls.special}</p>`;
+      card.addEventListener('click', () => { applyClassStats(cls, null); saveProgress(); });
       gridEl.appendChild(card);
     });
 
-    // Eventos de Teclado e Mouse
+    // Auto-carrega save se existir
+    const existingSave = loadProgress();
+    if (existingSave && existingSave.classId) {
+      const found = CLASSES.find(c => c.id === existingSave.classId);
+      if (found) applyClassStats(found, existingSave);
+    }
+
     window.addEventListener('keydown', (e) => {
       if (!state.started) return;
       const k = e.key.toLowerCase();
       state.keys[k] = true;
+      const now = performance.now();
 
       if (e.code === 'Space') { e.preventDefault(); performAttack(false); }
+      if (e.shiftKey) triggerDash(now);
       if (k === 'q') performAttack(true);
+      if (k === 'x') castShadowPulse(now);
+      if (k === 'f') {
+        state.monarchStance = !state.monarchStance;
+        syncShadowMeshes();
+        saveProgress();
+        showToast(state.monarchStance ? 'Postura do Monarca ativada!' : 'Postura de Agilidade ativada.');
+      }
       if (k === 'e') extractShadow();
       if (k === 'r') toggleArmy();
       if (e.key === 'Tab') { e.preventDefault(); toggleArmyModal(); }
     });
     window.addEventListener('keyup', (e) => { state.keys[e.key.toLowerCase()] = false; });
-    window.addEventListener('mousedown', (e) => {
-      if (e.target.tagName === 'CANVAS') performAttack(false);
-    });
+    window.addEventListener('mousedown', (e) => { if (e.target.tagName === 'CANVAS') performAttack(false); });
 
-    // Loop Principal
     let lastAttackTick = 0;
     function animate(time) {
       requestAnimationFrame(animate);
+      const now = performance.now();
 
       if (state.started) {
-        const spd = state.cls.speed;
-        if (state.keys['w'] || state.keys['arrowup']) playerMesh.position.z -= spd;
-        if (state.keys['s'] || state.keys['arrowdown']) playerMesh.position.z += spd;
-        if (state.keys['a'] || state.keys['arrowleft']) playerMesh.position.x -= spd;
-        if (state.keys['d'] || state.keys['arrowright']) playerMesh.position.x += spd;
+        const dashMult = now < state.dashUntil ? 2.4 : 1.0;
+        const stanceSpd = state.monarchStance ? 0.92 : 1.1;
+        const spd = state.cls.speed * dashMult * stanceSpd;
 
-        // Regeneração leve de MP
-        if (state.mp < state.maxMp) {
-          state.mp = Math.min(state.maxMp, state.mp + 0.04);
-        }
+        let moving = false;
+        if (state.keys['w'] || state.keys['arrowup']) { playerMesh.position.z -= spd; playerMesh.rotation.y = Math.PI; moving = true; }
+        if (state.keys['s'] || state.keys['arrowdown']) { playerMesh.position.z += spd; playerMesh.rotation.y = 0; moving = true; }
+        if (state.keys['a'] || state.keys['arrowleft']) { playerMesh.position.x -= spd; playerMesh.rotation.y = -Math.PI / 2; moving = true; }
+        if (state.keys['d'] || state.keys['arrowright']) { playerMesh.position.x += spd; playerMesh.rotation.y = Math.PI / 2; moving = true; }
+        if (moving) animateWalk(playerMesh, time, 1.3);
 
-        // Checar entrada no Portal Rank E
-        if (state.zone === 'HUB') {
-          portalE.rotation.z += 0.02;
-          if (playerMesh.position.distanceTo(portalE.position) < 2.2) {
-            enterZone('DUNGEON_E');
+        if (state.mp < state.maxMp) state.mp = Math.min(state.maxMp, state.mp + 0.05);
+
+        if (state.pulseRing && state.pulseRing.userData.startedAt) {
+          const elapsed = now - state.pulseRing.userData.startedAt;
+          if (elapsed < 450) {
+            state.pulseRing.scale.setScalar(1 + (elapsed / 450) * 7);
+            state.pulseRing.material.opacity = 0.85 * (1 - elapsed / 450);
+          } else {
+            scene.remove(state.pulseRing);
+            state.pulseRing = null;
           }
         }
 
-        // Movimento e ataque das Sombras Invocadas
+        if (state.zone === 'HUB') {
+          portalE.rotation.z += 0.02;
+          portalC.rotation.z -= 0.02;
+          if (playerMesh.position.distanceTo(portalE.position) < 2.2) enterZone('DUNGEON_E');
+          else if (playerMesh.position.distanceTo(portalC.position) < 2.2) {
+            if (state.level >= 3) enterZone('DUNGEON_C');
+            else showToast('Portal Rank C exige Nível 3!');
+          }
+        }
+
         if (state.armySummoned) {
           const activeList = state.storedShadows.filter(s => s.selected && s.mesh);
           activeList.forEach((sh, idx) => {
             const targetEnemy = state.enemies[idx % state.enemies.length];
-            if (targetEnemy && state.zone === 'DUNGEON_E') {
+            if (targetEnemy && state.zone !== 'HUB') {
               const dir = targetEnemy.mesh.position.clone().sub(sh.mesh.position);
               const dist = dir.length();
               if (dist > 1.6) {
                 dir.normalize();
                 sh.mesh.position.addScaledVector(dir, 0.16);
+                sh.mesh.rotation.y = Math.atan2(dir.x, dir.z);
+                animateWalk(sh.mesh, time, 1.4);
               } else if (time - lastAttackTick > 900) {
-                targetEnemy.hp -= sh.dmg;
+                targetEnemy.hp -= Math.round(sh.dmg * (state.monarchStance ? 1.3 : 1));
                 if (targetEnemy.hp <= 0) {
                   const eIdx = state.enemies.indexOf(targetEnemy);
                   if (eIdx !== -1) killEnemy(eIdx);
                 }
               }
             } else {
-              // Formação organizada atrás do jogador
               const angle = ((idx + 1) / (activeList.length + 1)) * Math.PI;
-              const desired = new THREE.Vector3(
-                playerMesh.position.x + Math.cos(angle) * 2.4,
-                0.75,
-                playerMesh.position.z + Math.sin(angle) * 2.2
-              );
+              const desired = new THREE.Vector3(playerMesh.position.x + Math.cos(angle) * 2.4, 0, playerMesh.position.z + Math.sin(angle) * 2.2);
               sh.mesh.position.lerp(desired, 0.12);
+              animateWalk(sh.mesh, time, 0.7);
             }
           });
           if (time - lastAttackTick > 900) lastAttackTick = time;
         }
 
-        // Inimigos seguem o jogador na Dungeon
-        if (state.zone === 'DUNGEON_E') {
+        if (state.zone !== 'HUB' && now > state.stunUntil) {
           state.enemies.forEach(en => {
             const dir = playerMesh.position.clone().sub(en.mesh.position);
             if (dir.length() > 1.6) {
               dir.normalize();
-              en.mesh.position.addScaledVector(dir, 0.065);
+              en.mesh.position.addScaledVector(dir, 0.068);
+              en.mesh.rotation.y = Math.atan2(dir.x, dir.z);
+              animateWalk(en.mesh, time, 0.9);
             }
           });
         }
