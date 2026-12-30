@@ -176,4 +176,21 @@
     const showToast = (msg) => { const el = document.getElementById('toast'); el.textContent = msg; el.style.opacity = '1'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2300); };
     const updateHUD = () => {
       if (!state.arch) return;
-      const names = { SANCTUARY: 'SANTUÁRIO', RIFT_MINOR: 'FENDA MENOR', RIFT_DEEP: '
+      const names = { SANCTUARY: 'SANTUÁRIO', RIFT_MINOR: 'FENDA MENOR', RIFT_DEEP: 'FENDA PROFUNDA' };
+  const tag = state.necroUnlocked ? ' + Necromante' : '';
+  document.getElementById('player-title').textContent = `${state.arch.name}${tag} — Nv. ${state.level}`;
+  document.getElementById('zone-label').textContent = names[state.zone] || state.zone;
+};
+const gridEl = document.getElementById('archetype-grid');
+if (gridEl && typeof ARCHETYPES !== 'undefined') {
+  ARCHETYPES.forEach(arch => {
+    const card = document.createElement('div');
+    card.className = 'archetype-card';
+    card.innerHTML = `<h3>${arch.name}</h3><p>HP: ${arch.hp} | MP: ${arch.mp}<br>Dano: ${arch.dmg}</p>`;
+    card.addEventListener('click', () => { location.reload(); });
+    gridEl.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>
