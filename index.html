@@ -148,22 +148,40 @@
   <script>
     const SAVE_KEY = 'despertar_alpha_06_canvas_save';
     const canvas = document.getElementById('game-canvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas ? canvas.getContext('2d') : null;
     const fatalBanner = document.getElementById('fatal-banner');
 
     function showFatal(msg) {
       if (!fatalBanner) return;
       fatalBanner.style.display = 'block';
-      fatalBanner.textContent = 'Erro de renderização: ' + msg;
+      fatalBanner.textContent = 'Aviso gráfico: ' + msg;
     }
-    window.addEventListener('error', (e) => showFatal(e.message || 'erro desconhecido'));
+
+    window.addEventListener('error', (e) => {
+      if (e && e.message) showFatal(e.message);
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      const reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'promessa rejeitada';
+      showFatal(reason);
+    });
+
+    let viewW = 1024;
+    let viewH = 600;
+    let dpr = 1;
 
     function resize() {
-      canvas.width = Math.max(300, window.innerWidth || document.documentElement.clientWidth || 1024);
-      canvas.height = Math.max(200, window.innerHeight || document.documentElement.clientHeight || 600);
+      if (!canvas || !ctx) return;
+      viewW = Math.max(300, window.innerWidth || document.documentElement.clientWidth || 1024);
+      viewH = Math.max(200, window.innerHeight || document.documentElement.clientHeight || 600);
+      dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     window.addEventListener('resize', resize);
+    window.addEventListener('DOMContentLoaded', resize);
+    window.addEventListener('load', resize);
 
     const ZONE_META = {
       PLAZA:      { name: 'PRAÇA CENTRAL',  bg: '#070e1c', arena: '#10233b', stone: '#183252', rune: '#38bdf8', ring: '#7dd3fc', glow: 'rgba(56,189,248,0.22)' },
@@ -177,7 +195,6 @@
       { label: 'ALTAR DAS ALMAS', target: 'SOULS',      x:    0, y: -195, r: 44, color: '#c084fc' },
     ];
 
-    // Textura procedural de dungeon em offscreen canvas por zona
     const floorPatternCache = {};
     function getFloorCanvas(zoneKey) {
       if (floorPatternCache[zoneKey]) return floorPatternCache[zoneKey];
@@ -186,11 +203,11 @@
       off.width = 880;
       off.height = 580;
       const octx = off.getContext('2d');
+      if (!octx) return off;
 
       octx.fillStyle = meta.arena;
       octx.fillRect(0, 0, off.width, off.height);
 
-      // Lajes de pedra escura
       const tileW = 55;
       const tileH = 44;
       for (let row = 0; row < Math.ceil(off.height / tileH); row++) {
@@ -208,7 +225,6 @@
         }
       }
 
-      // Runas arcanas discretas no chão
       octx.globalAlpha = 0.24;
       octx.strokeStyle = meta.rune;
       octx.lineWidth = 2;
@@ -231,7 +247,6 @@
         octx.restore();
       }
 
-      // Iluminação radial suave
       octx.globalAlpha = 1;
       const rad = octx.createRadialGradient(cx, cy, 40, cx, cy, 430);
       rad.addColorStop(0, 'rgba(255,255,255,0.06)');
@@ -244,7 +259,6 @@
       return off;
     }
 
-    // Matrizes Pixel Art para sprites proceduralmente renderizados
     const PIXEL_PALETTES = {
       player: {
         '.': null,
@@ -340,20 +354,21 @@
     function getPixelSprite(kind, scale = 3) {
       const key = `${kind}_${scale}`;
       if (spriteCache[key]) return spriteCache[key];
-      const grid = PIXEL_GRIDS[kind];
-      const pal = PIXEL_PALETTES[kind];
+      const grid = PIXEL_GRIDS[kind] || PIXEL_GRIDS.foe;
+      const pal = PIXEL_PALETTES[kind] || PIXEL_PALETTES.foe;
       const h = grid.length;
       const w = Math.max(...grid.map((r) => r.length));
       const off = document.createElement('canvas');
       off.width = w * scale;
       off.height = h * scale;
       const octx = off.getContext('2d');
+      if (!octx) return off;
       octx.imageSmoothingEnabled = false;
       for (let y = 0; y < h; y++) {
         const row = grid[y];
         for (let x = 0; x < row.length; x++) {
           const ch = row[x];
-          const color = pal[ch];
+          const color = Object.prototype.hasOwnProperty.call(pal, ch) ? pal[ch] : null;
           if (!color) continue;
           octx.fillStyle = color;
           octx.fillRect(x * scale, y * scale, scale, scale);
@@ -373,3 +388,120 @@
       portalParticles: [],
       shake: 0,
       lastShot: 0, lastSkill: 0, lastPotion: 0, lastHit: 0,
+    };
+
+    const keys = {};
+    let toastTimer = null;
+
+    function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+    }
+
+    function addShake(amount) {
+      state.shake = Math.min(14, Math.max(state.shake, amount));
+    }
+
+    function spawnParticles(x, y, color, count = 12, speed = 3.2) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = (0.35 + Math.random() * 0.9) * speed;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          size: 2 + Math.random() * 3.5,
+          color,
+          life: 24 + Math.random() * 18,
+          maxLife: 42,
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color = '#fef08a', scale = 1) {
+      state.floatingTexts.push({
+        x: x + (Math.random() - 0.5) * 18,
+        y: y - 18,
+        vy: -1.35,
+        text,
+        color,
+        scale,
+        life: 44,
+        maxLife: 44,
+      });
+    }
+
+    function soulPowerScore(e) {
+      const rank = Number(e.rank) || 1;
+      const dmg = Math.min(1e7, Number(e.dmg) || 20);
+      const floor = Number(e.floor) || 1;
+      return (e.isBoss ? 1e9 : 0) + rank * 1e6 + floor * 5e3 + dmg;
+    }
+
+    function sortEchoList(list) {
+      return [...list].sort((a, b) => soulPowerScore(b) - soulPowerScore(a));
+    }
+
+    function getRankedEchoes() {
+      return sortEchoList(state.vaultEchoes);
+    }
+
+    function releaseValue(e) {
+      const rank = Number(e.rank) || 1;
+      return (e.isBoss ? 60 : 20) + (rank - 1) * 35;
+    }
+
+    function saveGame() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          level: state.level, xp: state.xp, essence: state.essence,
+          zone: state.zone, dungeonFloor: state.dungeonFloor,
+          autoWalk: state.autoWalk, autoSkill: state.autoSkill, autoPotion: state.autoPotion,
+          vaultEchoes: getRankedEchoes().map(({ _x, _y, ...rest }) => rest),
+        }));
+      } catch {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+        if (!raw) return;
+        state.level = Math.max(1, Number(raw.level) || 1);
+        state.xp = Number(raw.xp) || 0;
+        state.essence = Number(raw.essence) || 0;
+        state.dungeonFloor = Math.max(1, Number(raw.dungeonFloor) || 1);
+        state.zone = ZONE_META[raw.zone] ? raw.zone : 'PLAZA';
+        state.autoWalk = !!raw.autoWalk;
+        state.autoSkill = !!raw.autoSkill;
+        state.autoPotion = raw.autoPotion !== false;
+        state.vaultEchoes = Array.isArray(raw.vaultEchoes)
+          ? sortEchoList(raw.vaultEchoes.map((e, idx) => ({
+              id: e.id || `soul_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+              name: e.name || 'Sombra',
+              isBoss: !!e.isBoss,
+              floor: Math.max(1, Number(e.floor) || 1),
+              rank: Math.max(1, Number(e.rank) || 1),
+              dmg: Math.min(250000, Math.max(10, Number(e.dmg) || 20)),
+            })))
+          : [];
+        state.maxHp = 140 + (state.level - 1) * 20;
+        state.maxMp = 120 + (state.level - 1) * 12;
+        state.dmg = 26 + (state.level - 1) * 6;
+        state.hp = state.maxHp;
+        state.mp = state.maxMp;
+      } catch {}
+    }
+
+    function spawnWave() {
+      state.foes = [];
+      if (state.zone === 'PLAZA') return;
+      const f = state.dungeonFloor;
+      const mult = state.zone === 'RIFT_DEEP' ? 1.45 : 1;
+      const spots = [[-190, -90], [0, -140], [190, -90], [-110, -180], [110, -180]];
+      spots.forEach(([x, y], i) => {
+        const isBoss = i === 1;
