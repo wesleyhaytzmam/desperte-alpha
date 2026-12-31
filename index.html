@@ -182,9 +182,9 @@
     window.addEventListener('resize', resize);
 
     const ZONE_META = {
-      PLAZA:      { name: 'PRAÇA CENTRAL',  bg: '#070e1c', arena: '#10233b', stone: '#183252', rune: '#38bdf8', ring: '#7dd3fc', glow: 'rgba(56,189,248,0.22)' },
-      RIFT_MINOR: { name: 'FENDA MENOR',    bg: '#051414', arena: '#0c2b29', stone: '#133d3a', rune: '#2dd4bf', ring: '#2dd4bf', glow: 'rgba(45,212,191,0.22)' },
-      RIFT_DEEP:  { name: 'FENDA PROFUNDA', bg: '#160710', arena: '#2b0f1b', stone: '#3d1526', rune: '#fb7185', ring: '#f59e0b', glow: 'rgba(245,158,11,0.22)' },
+      PLAZA:      { name: 'PRAÇA CENTRAL',  bg: '#070e1c', arena: '#10233b', stone: '#183252', rune: '#38bdf8', ring: '#7dd3fc' },
+      RIFT_MINOR: { name: 'FENDA MENOR',    bg: '#051414', arena: '#0c2b29', stone: '#133d3a', rune: '#2dd4bf', ring: '#2dd4bf' },
+      RIFT_DEEP:  { name: 'FENDA PROFUNDA', bg: '#160710', arena: '#2b0f1b', stone: '#3d1526', rune: '#fb7185', ring: '#f59e0b' },
     };
 
     const portals = [
@@ -192,125 +192,6 @@
       { label: 'FENDA PROFUNDA',  target: 'RIFT_DEEP',  x:  210, y: -70,  r: 44, color: '#f59e0b' },
       { label: 'ALTAR DAS ALMAS', target: 'SOULS',      x:    0, y: -155, r: 44, color: '#c084fc' },
     ];
-
-    const PIXEL_PALETTES = {
-      player: {
-        '.': null,
-        'K': '#0f172a',
-        'C': '#1d4ed8',
-        'B': '#38bdf8',
-        'N': '#7dd3fc',
-        'H': '#e2e8f0',
-        'S': '#fde68a',
-        'W': '#f8fafc',
-      },
-      shadow: {
-        '.': null,
-        'K': '#140826',
-        'P': '#581c87',
-        'V': '#a855f7',
-        'F': '#38bdf8',
-        'E': '#f0abfc',
-      },
-      foe: {
-        '.': null,
-        'K': '#1f070c',
-        'R': '#7f1d1d',
-        'M': '#dc2626',
-        'O': '#fb923c',
-        'Y': '#fef08a',
-      },
-      boss: {
-        '.': null,
-        'K': '#16050b',
-        'R': '#6b0f1a',
-        'M': '#b91c1c',
-        'P': '#7e22ce',
-        'G': '#facc15',
-        'E': '#fde047',
-      },
-    };
-
-    const PIXEL_GRIDS = {
-      player: [
-        '.....KKKKKK.....',
-        '....KBBBBBBK....',
-        '...KBBNNNNBBK...',
-        '...KBWSSSSWBBK..',
-        '...KBBBBBBBBK...',
-        '..KKCCCCCCCCKK..',
-        '.KCCBBBBBBBBCCK.',
-        '.KCB.KBBBBK.BBCK',
-        '.KCB.KBBBBK.BBCK',
-        '..K..KBBBBK..K..',
-        '.....KBBBBK.....',
-        '....KBB..BBK....',
-        '....KCC..CCK....',
-        '...KKK....KKK...',
-      ],
-      shadow: [
-        '....KKKKKKKK....',
-        '...KPPPPPPPPK...',
-        '..KPVVEEEEVVP..K',
-        '..KPPPPPPPPPPK..',
-        '.KPP.KPPPPK.PPK.',
-        '.KPF.KPPPPK.FPK.',
-        '..K..KPPPPK..K..',
-        '....KPP..PPK....',
-        '...KFF....FFK...',
-        '..KK........KK..',
-      ],
-      foe: [
-        '..KK........KK..',
-        '.KRRKKKKKKKKRRK.',
-        '.KRMMMMMMRRRRRK.',
-        'KRMYYMMMMMMYYMRK',
-        'KRRRRRRRRRRRRRRK',
-        '.KRR.KRRRRK.RRK.',
-        '..K..KRRRRK..K..',
-        '.KOO..KOO..KOO..',
-      ],
-      boss: [
-        '.KK..........KK.',
-        'KGKK........KKGK',
-        'KGGKKKKKKKKKKGGK',
-        'KRPPPMMMMMMPPPPK',
-        'KRPEEMMMMMMEEPPK',
-        'KRRRRRRRRRRRRRRK',
-        'KRR.KRRRRRRK.RRK',
-        'KPP.KRRRRRRK.PPK',
-        '.K..KRR..RRK..K.',
-        '.KGG.KOO..OOK.GG',
-      ],
-    };
-
-    const spriteCache = {};
-    function getPixelSprite(kind, scale = 3) {
-      const key = `${kind}_${scale}`;
-      if (spriteCache[key]) return spriteCache[key];
-      const grid = PIXEL_GRIDS[kind] || PIXEL_GRIDS.foe;
-      const pal = PIXEL_PALETTES[kind] || PIXEL_PALETTES.foe;
-      const h = grid.length;
-      const w = Math.max(...grid.map((r) => r.length));
-      const off = document.createElement('canvas');
-      off.width = w * scale;
-      off.height = h * scale;
-      const octx = off.getContext('2d');
-      if (!octx) return off;
-      octx.imageSmoothingEnabled = false;
-      for (let y = 0; y < h; y++) {
-        const row = grid[y];
-        for (let x = 0; x < row.length; x++) {
-          const ch = row[x];
-          const color = Object.prototype.hasOwnProperty.call(pal, ch) ? pal[ch] : null;
-          if (!color) continue;
-          octx.fillStyle = color;
-          octx.fillRect(x * scale, y * scale, scale, scale);
-        }
-      }
-      spriteCache[key] = off;
-      return off;
-    }
 
     const state = {
       archName: 'Mago', level: 1, xp: 0, essence: 0,
@@ -469,7 +350,6 @@
         state.mp -= 24;
         state.effects.push({ x: p.x, y: p.y, r: 16, maxR: 165, color: '#c084fc', alpha: 0.92 });
         spawnParticles(p.x, p.y, '#c084fc', 28, 5.2);
-        spawnParticles(p.x, p.y, '#38bdf8', 16, 4.0);
         addShake(7.5);
         for (let i = state.foes.length - 1; i >= 0; i--) {
           const f = state.foes[i];
@@ -503,7 +383,7 @@
       if (!f) return;
       state.essence += f.isBoss ? 120 * state.dungeonFloor : 25;
       state.xp += f.isBoss ? 95 : 28;
-      spawnParticles(f.x, f.y, f.isBoss ? '#facc15' : '#fb7185', f.isBoss ? 26 : 14, f.isBoss ? 4.8 : 3.2);
+      spawnParticles(f.x, f.y, f.isBoss ? '#facc15' : '#fb7185', f.isBoss ? 26 : 14, 3.6);
       if (f.isBoss) addShake(8);
       if (state.xp >= state.level * 100) {
         state.xp -= state.level * 100;
@@ -649,4 +529,335 @@
     document.getElementById('btn-reset-save')?.addEventListener('click', () => { try { localStorage.removeItem(SAVE_KEY); } catch {} location.reload(); });
     document.getElementById('btn-absorb-float')?.addEventListener('click', absorbSoul);
 
-    window.addEventListener('keydown',
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === ' ') { e.preventDefault(); shoot(false); }
+      if (k === 'q') shoot(true);
+      if (k === 'e') absorbSoul();
+      if (k === 'v') {
+        const modal = document.getElementById('soul-modal');
+        if (modal?.classList.contains('open')) closeSoulModal();
+        else openSoulModal();
+      }
+      if (k === 'p') enterZone('PLAZA');
+      if (k === '1') toggleAuto('walk');
+      if (k === '2') toggleAuto('skill');
+      if (k === '3') toggleAuto('potion');
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    function drawTag(x, y, text, hpRatio, color, compact = false) {
+      if (!ctx) return;
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.font = compact ? '600 10px Segoe UI, sans-serif' : '700 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      const barW = compact ? 44 : 88;
+      const barH = compact ? 4 : 6;
+      const w = compact ? Math.max(48, ctx.measureText(text).width + 10) : Math.max(114, ctx.measureText(text).width + 18);
+      const boxH = compact ? 13 : 19;
+
+      ctx.fillStyle = compact ? 'rgba(14, 10, 28, 0.72)' : 'rgba(7, 12, 24, 0.86)';
+      ctx.fillRect(x - w / 2, y - boxH - (hpRatio !== null ? 7 : 2), w, boxH);
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y - (hpRatio !== null ? 11 : 6));
+
+      if (hpRatio !== null) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fillRect(x - barW / 2, y - 4, barW, barH);
+        ctx.fillStyle = hpRatio > 0.4 ? '#22c55e' : '#ef4444';
+        ctx.fillRect(x - barW / 2, y - 4, barW * Math.max(0, Math.min(1, hpRatio)), barH);
+      }
+      ctx.restore();
+    }
+
+    function drawDirectArena(meta) {
+      if (!ctx) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 420, 270, 0, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = meta.arena;
+      ctx.fillRect(-440, -300, 880, 600);
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.lineWidth = 1;
+      for (let gx = -420; gx <= 420; gx += 60) {
+        ctx.beginPath();
+        ctx.moveTo(gx, -290);
+        ctx.lineTo(gx, 280);
+        ctx.stroke();
+      }
+      for (let gy = -280; gy <= 270; gy += 54) {
+        ctx.beginPath();
+        ctx.moveTo(-430, gy);
+        ctx.lineTo(430, gy);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = meta.rune;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -10, 175, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPortal(pt, now) {
+      if (!ctx) return;
+      const pulse = 1 + Math.sin(now * 0.005) * 0.07;
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.fillStyle = 'rgba(10, 16, 32, 0.85)';
+      ctx.beginPath();
+      ctx.arc(0, 0, pt.r * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = pt.color;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, pt.r * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      drawTag(pt.x, pt.y - pt.r - 12, pt.label, null, '#f8fafc', false);
+    }
+
+    function drawPlayerSprite(p, now) {
+      if (!ctx) return;
+      const bob = Math.sin(now * 0.006) * 2;
+      ctx.save();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y + bob, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFoeSprite(f, now) {
+      if (!ctx) return;
+      const bob = Math.sin(now * 0.007 + f.x) * 2;
+      ctx.save();
+      ctx.fillStyle = f.isBoss ? '#f59e0b' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(f.x, f.y + bob, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function updateSimulation(now) {
+      const p = state.player;
+      state.mp = Math.min(state.maxMp, state.mp + 0.14);
+
+      let dx = 0, dy = 0;
+      if (keys['w'] || keys['arrowup']) dy -= 1;
+      if (keys['s'] || keys['arrowdown']) dy += 1;
+      if (keys['a'] || keys['arrowleft']) dx -= 1;
+      if (keys['d'] || keys['arrowright']) dx += 1;
+
+      if (!dx && !dy && state.autoWalk && state.foes.length) {
+        const target = state.foes.find(f => f.isBoss) || state.foes[0];
+        const dist = Math.hypot(target.x - p.x, target.y - p.y) || 1;
+        if (dist > 120) { dx = (target.x - p.x) / dist; dy = (target.y - p.y) / dist; }
+      }
+      p.moving = !!(dx || dy);
+      if (p.moving) {
+        const len = Math.hypot(dx, dy) || 1;
+        p.x = Math.max(-340, Math.min(340, p.x + (dx / len) * 4.2));
+        p.y = Math.max(-250, Math.min(240, p.y + (dy / len) * 4.2));
+        p.angle = Math.atan2(dy, dx);
+      }
+
+      if (state.zone === 'PLAZA') {
+        for (const pt of portals) {
+          if (Math.hypot(pt.x - p.x, pt.y - p.y) < pt.r + 18) { enterZone(pt.target); break; }
+        }
+      }
+
+      if (state.autoPotion && state.hp <= state.maxHp * 0.45 && now - state.lastPotion > 3500) {
+        state.lastPotion = now;
+        const heal = Math.round(state.maxHp * 0.45);
+        state.hp = Math.min(state.maxHp, state.hp + heal);
+      }
+      if (state.autoSkill && state.foes.length && now - state.lastSkill > 2400 && state.mp >= 24) {
+        state.lastSkill = now;
+        shoot(true);
+      }
+      if (state.foes.length && now - state.lastShot > 620) {
+        state.lastShot = now;
+        shoot(false);
+      }
+
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        const pr = state.projectiles[i];
+        pr.x += pr.vx; pr.y += pr.vy; pr.life -= 1;
+        let hit = false;
+        for (let j = state.foes.length - 1; j >= 0; j--) {
+          const f = state.foes[j];
+          if (Math.hypot(f.x - pr.x, f.y - pr.y) < f.r + 10) {
+            f.hp -= pr.dmg;
+            if (f.hp <= 0) defeatFoe(j);
+            hit = true; break;
+          }
+        }
+        if (hit || pr.life <= 0) state.projectiles.splice(i, 1);
+      }
+
+      const ranked = getRankedEchoes();
+      const active = ranked.slice(0, 12);
+      active.forEach((ec, idx) => {
+        const target = state.foes[idx % Math.max(state.foes.length, 1)];
+        const ang = (idx / Math.max(active.length, 1)) * Math.PI * 2 + now * 0.0012;
+        ec._x = (target ? target.x : p.x) + Math.cos(ang) * 76;
+        ec._y = (target ? target.y : p.y) + Math.sin(ang) * 76;
+      });
+
+      for (let i = state.foes.length - 1; i >= 0; i--) {
+        const f = state.foes[i];
+        const dist = Math.hypot(p.x - f.x, p.y - f.y) || 1;
+        if (dist > f.r + 24) {
+          const spd = f.isBoss ? 1.15 : 1.75;
+          f.x += ((p.x - f.x) / dist) * spd;
+          f.y += ((p.y - f.y) / dist) * spd;
+        } else if (now - state.lastHit > 1100) {
+          state.lastHit = now;
+          state.hp = Math.max(0, state.hp - f.dmg);
+          if (state.hp <= 0) { state.hp = state.maxHp; enterZone('PLAZA'); showToast('Resgatado para a Praça.'); break; }
+        }
+      }
+
+      return { ranked, active };
+    }
+
+    function renderScene(now, ranked, active) {
+      if (!ctx || !canvas) return;
+      if (!canvas.width || !canvas.height) resize();
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+
+      const p = state.player;
+      const meta = ZONE_META[state.zone] || ZONE_META.PLAZA;
+      ctx.fillStyle = meta.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const camX = canvas.width / 2 - p.x * 0.45;
+      const camY = canvas.height / 2 - p.y * 0.45;
+
+      ctx.save();
+      ctx.translate(camX, camY);
+
+      drawDirectArena(meta);
+
+      ctx.strokeStyle = meta.ring;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 420, 270, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (state.zone === 'PLAZA') {
+        for (const pt of portals) drawPortal(pt, now);
+      }
+
+      for (const r of state.remnants) {
+        ctx.fillStyle = r.isBoss ? '#e879f9' : '#2dd4bf';
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+        drawTag(r.x, r.y - 18, r.isBoss ? 'ALMA [E]' : 'RESTO [E]', null, '#fae8ff', true);
+      }
+
+      for (const f of state.foes) {
+        drawFoeSprite(f, now);
+        drawTag(f.x, f.y - f.r - 14, `${f.name} • Nv.${f.lv}`, f.hp / f.maxHp, f.isBoss ? '#fde047' : '#fecdd3', false);
+      }
+
+      active.forEach((ec, idx) => {
+        ctx.fillStyle = '#c084fc';
+        ctx.beginPath();
+        ctx.arc(ec._x, ec._y, 11, 0, Math.PI * 2);
+        ctx.fill();
+        drawTag(ec._x, ec._y - 22, `#${idx + 1} ★${ec.rank || 1}`, null, '#e9d5ff', true);
+      });
+
+      // Marcador brilhante de teste no (x, y) exato do jogador
+      ctx.save();
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(p.x - 18, p.y);
+      ctx.lineTo(p.x + 18, p.y);
+      ctx.moveTo(p.x, p.y - 18);
+      ctx.lineTo(p.x, p.y + 18);
+      ctx.stroke();
+      ctx.restore();
+
+      drawPlayerSprite(p, now);
+      drawTag(p.x, p.y - 34, `${state.archName} • Nv.${state.level}`, state.hp / state.maxHp, '#7dd3fc', false);
+
+      for (const pr of state.projectiles) {
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(pr.x, pr.y, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function updateHud(ranked, active) {
+      const p = state.player;
+      const meta = ZONE_META[state.zone] || ZONE_META.PLAZA;
+      const souls = ranked.filter(e => e.isBoss).length;
+      const boss = state.foes.find(f => f.isBoss);
+      setText('player-title', `${state.archName} — Nv. ${state.level}`);
+      setText('floor-label', state.zone === 'PLAZA' ? 'PRAÇA' : `ANDAR ${state.dungeonFloor}`);
+      const hpBar = document.getElementById('hp-bar');
+      const mpBar = document.getElementById('mp-bar');
+      if (hpBar) hpBar.style.width = `${(state.hp / state.maxHp) * 100}%`;
+      if (mpBar) mpBar.style.width = `${(state.mp / state.maxMp) * 100}%`;
+      setText('hp-text', `HP ${Math.ceil(state.hp)}/${state.maxHp}`);
+      setText('mp-text', `MP ${Math.ceil(state.mp)}/${state.maxMp}`);
+      setText('zone-label', meta.name);
+      setText('score-text', `Essência: ${state.essence}`);
+      setText('echo-count-text', `Ativos: ${active.length}/12 | Cofre: ${ranked.length}`);
+      setText('soul-count-text', `Almas: ${souls}`);
+      setText('boss-info', state.zone === 'PLAZA' ? 'Na Praça: aproxime-se de um portal.' : (boss ? `Chefe: ${boss.name} (Nv.${boss.lv}) — HP ${Math.ceil(boss.hp)}` : 'Sala limpa.'));
+      const nearSoul = state.remnants.some(r => Math.hypot(r.x - p.x, r.y - p.y) < 110);
+      const floatBtn = document.getElementById('btn-absorb-float');
+      if (floatBtn) floatBtn.style.display = nearSoul ? 'block' : 'none';
+      [['btn-auto-walk','pill-1',state.autoWalk],['btn-auto-skill','pill-2',state.autoSkill],['btn-auto-potion','pill-3',state.autoPotion]].forEach(([b,pl,on]) => {
+        document.getElementById(b)?.classList.toggle('active', on);
+        document.getElementById(pl)?.classList.toggle('auto-on', on);
+      });
+    }
+
+    function loop(now) {
+      let sim = { ranked: [], active: [] };
+      try {
+        sim = updateSimulation(now || performance.now());
+      } catch (err) {
+        showFatal(err && err.message ? err.message : String(err));
+      }
+      try {
+        renderScene(now || performance.now(), sim.ranked, sim.active);
+      } catch (err) {
+        showFatal(err && err.message ? err.message : String(err));
+      }
+      try {
+        updateHud(sim.ranked, sim.active);
+      } catch {}
+
+      requestAnimationFrame(loop);
+    }
+
+    loadGame();
+    spawnWave();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
