@@ -564,17 +564,4 @@
         }
         if (vx || vz) {
           const len = Math.hypot(vx, vz) || 1;
-          playerMesh.position.x = THREE.MathUtils.clamp(playerMesh.position.x + (vx / len) * 0.12, -11, 11);
-          playerMesh.position.z = THREE.MathUtils.clamp(playerMesh.position.z + (vz / len) * 0.12, -11, 11);
-          playerMesh.rotation.y = Math.atan2(vx, vz);
-        }
-
-        if (state.autoPotion && state.hp <= state.maxHp * 0.45) usePotion();
-        if (state.autoSkill && state.foes.length && now - state.lastSkillAt > 2400 && state.mp >= 22) {
-          state.lastSkillAt = now;
-          doSkillAoE();
-        }
-        if (time - lastAttackTick > 900) {
-          lastAttackTick = time;
-          if (state.foes.length && playerMesh.position.distanceTo(state.foes[0].mesh.position) < 6) doAttack();
-        }
+          playerMesh.position.x = THREE.MathUtils.clamp(playerMesh.position.x +
