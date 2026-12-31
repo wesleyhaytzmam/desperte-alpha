@@ -188,9 +188,9 @@
     };
 
     const portals = [
-      { label: 'FENDA MENOR',     target: 'RIFT_MINOR', x: -210, y: -70,  r: 44, color: '#2dd4bf' },
-      { label: 'FENDA PROFUNDA',  target: 'RIFT_DEEP',  x:  210, y: -70,  r: 44, color: '#f59e0b' },
-      { label: 'ALTAR DAS ALMAS', target: 'SOULS',      x:    0, y: -155, r: 44, color: '#c084fc' },
+      { label: 'FENDA MENOR',     target: 'RIFT_MINOR', x: -210, y: -70,  r: 44, color: '#2dd4bf', kind: 'minor' },
+      { label: 'FENDA PROFUNDA',  target: 'RIFT_DEEP',  x:  210, y: -70,  r: 44, color: '#f59e0b', kind: 'deep' },
+      { label: 'ALTAR DAS ALMAS', target: 'SOULS',      x:    0, y: -155, r: 44, color: '#c084fc', kind: 'altar' },
     ];
 
     const state = {
@@ -572,292 +572,92 @@
       ctx.restore();
     }
 
-    function drawDirectArena(meta) {
+    function drawDirectArena(meta, now = 0) {
       if (!ctx) return;
       ctx.save();
       ctx.beginPath();
       ctx.ellipse(0, -10, 420, 270, 0, 0, Math.PI * 2);
       ctx.clip();
 
-      ctx.fillStyle = meta.arena;
+      const floorGrad = ctx.createRadialGradient(0, -10, 20, 0, -10, 430);
+      floorGrad.addColorStop(0, meta.stone);
+      floorGrad.addColorStop(0.65, meta.arena);
+      floorGrad.addColorStop(1, '#060c18');
+      ctx.fillStyle = floorGrad;
       ctx.fillRect(-440, -300, 880, 600);
 
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      // Ladrilhos isométricos sutis para profundidade no chão da Praça
+      ctx.save();
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.11)';
       ctx.lineWidth = 1;
-      for (let gx = -420; gx <= 420; gx += 60) {
-        ctx.beginPath();
-        ctx.moveTo(gx, -290);
-        ctx.lineTo(gx, 280);
-        ctx.stroke();
+      const stepX = 56;
+      const stepY = 28;
+      for (let row = -11; row <= 11; row++) {
+        for (let col = -9; col <= 9; col++) {
+          const cx = col * stepX + (row % 2 ? stepX * 0.5 : 0);
+          const cy = row * stepY - 10;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - stepY * 0.5);
+          ctx.lineTo(cx + stepX * 0.5, cy);
+          ctx.lineTo(cx, cy + stepY * 0.5);
+          ctx.lineTo(cx - stepX * 0.5, cy);
+          ctx.closePath();
+          ctx.stroke();
+        }
       }
-      for (let gy = -280; gy <= 270; gy += 54) {
-        ctx.beginPath();
-        ctx.moveTo(-430, gy);
-        ctx.lineTo(430, gy);
-        ctx.stroke();
-      }
+      ctx.restore();
 
+      // Runas arcanas concêntricas e glifos orbitais
+      ctx.save();
+      ctx.translate(0, -10);
       ctx.strokeStyle = meta.rune;
-      ctx.globalAlpha = 0.35;
-      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.26;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(0, -10, 175, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 245, 155, 0, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 155, 98, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.rotate(now * 0.00025);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const rx = Math.cos(a) * 200;
+        const ry = Math.sin(a) * 126;
+        ctx.save();
+        ctx.translate(rx, ry);
+        ctx.rotate(a + Math.PI / 2);
+        ctx.beginPath();
+        ctx.moveTo(0, -8);
+        ctx.lineTo(6, 0);
+        ctx.lineTo(0, 8);
+        ctx.lineTo(-6, 0);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
       ctx.restore();
     }
 
     function drawPortal(pt, now) {
       if (!ctx) return;
-      const pulse = 1 + Math.sin(now * 0.005) * 0.07;
+      const pulse = 1 + Math.sin(now * 0.005 + pt.x) * 0.06;
+      const palettes = {
+        minor: { core: '#031d1b', mid: '#0f766e', edge: '#2dd4bf', wave: '#5eead4' },
+        deep:  { core: '#240905', mid: '#c2410c', edge: '#fb923c', wave: '#facc15' },
+        altar: { core: '#160624', mid: '#7e22ce', edge: '#c084fc', wave: '#e879f9' },
+      };
+      const pal = palettes[pt.kind] || palettes.altar;
+
       ctx.save();
       ctx.translate(pt.x, pt.y);
-      ctx.fillStyle = 'rgba(10, 16, 32, 0.85)';
-      ctx.beginPath();
-      ctx.arc(0, 0, pt.r * pulse, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = pt.color;
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, pt.r * pulse, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-      drawTag(pt.x, pt.y - pt.r - 12, pt.label, null, '#f8fafc', false);
-    }
 
-    function drawPlayerSprite(p, now) {
-      if (!ctx) return;
-      const bob = Math.sin(now * 0.006) * 2;
-      ctx.save();
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y + bob, 18, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#e0f2fe';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawFoeSprite(f, now) {
-      if (!ctx) return;
-      const bob = Math.sin(now * 0.007 + f.x) * 2;
-      ctx.save();
-      ctx.fillStyle = f.isBoss ? '#f59e0b' : '#ef4444';
-      ctx.beginPath();
-      ctx.arc(f.x, f.y + bob, f.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function updateSimulation(now) {
-      const p = state.player;
-      state.mp = Math.min(state.maxMp, state.mp + 0.14);
-
-      let dx = 0, dy = 0;
-      if (keys['w'] || keys['arrowup']) dy -= 1;
-      if (keys['s'] || keys['arrowdown']) dy += 1;
-      if (keys['a'] || keys['arrowleft']) dx -= 1;
-      if (keys['d'] || keys['arrowright']) dx += 1;
-
-      if (!dx && !dy && state.autoWalk && state.foes.length) {
-        const target = state.foes.find(f => f.isBoss) || state.foes[0];
-        const dist = Math.hypot(target.x - p.x, target.y - p.y) || 1;
-        if (dist > 120) { dx = (target.x - p.x) / dist; dy = (target.y - p.y) / dist; }
-      }
-      p.moving = !!(dx || dy);
-      if (p.moving) {
-        const len = Math.hypot(dx, dy) || 1;
-        p.x = Math.max(-340, Math.min(340, p.x + (dx / len) * 4.2));
-        p.y = Math.max(-250, Math.min(240, p.y + (dy / len) * 4.2));
-        p.angle = Math.atan2(dy, dx);
-      }
-
-      if (state.zone === 'PLAZA') {
-        for (const pt of portals) {
-          if (Math.hypot(pt.x - p.x, pt.y - p.y) < pt.r + 18) { enterZone(pt.target); break; }
-        }
-      }
-
-      if (state.autoPotion && state.hp <= state.maxHp * 0.45 && now - state.lastPotion > 3500) {
-        state.lastPotion = now;
-        const heal = Math.round(state.maxHp * 0.45);
-        state.hp = Math.min(state.maxHp, state.hp + heal);
-      }
-      if (state.autoSkill && state.foes.length && now - state.lastSkill > 2400 && state.mp >= 24) {
-        state.lastSkill = now;
-        shoot(true);
-      }
-      if (state.foes.length && now - state.lastShot > 620) {
-        state.lastShot = now;
-        shoot(false);
-      }
-
-      for (let i = state.projectiles.length - 1; i >= 0; i--) {
-        const pr = state.projectiles[i];
-        pr.x += pr.vx; pr.y += pr.vy; pr.life -= 1;
-        let hit = false;
-        for (let j = state.foes.length - 1; j >= 0; j--) {
-          const f = state.foes[j];
-          if (Math.hypot(f.x - pr.x, f.y - pr.y) < f.r + 10) {
-            f.hp -= pr.dmg;
-            if (f.hp <= 0) defeatFoe(j);
-            hit = true; break;
-          }
-        }
-        if (hit || pr.life <= 0) state.projectiles.splice(i, 1);
-      }
-
-      const ranked = getRankedEchoes();
-      const active = ranked.slice(0, 12);
-      active.forEach((ec, idx) => {
-        const target = state.foes[idx % Math.max(state.foes.length, 1)];
-        const ang = (idx / Math.max(active.length, 1)) * Math.PI * 2 + now * 0.0012;
-        ec._x = (target ? target.x : p.x) + Math.cos(ang) * 76;
-        ec._y = (target ? target.y : p.y) + Math.sin(ang) * 76;
-      });
-
-      for (let i = state.foes.length - 1; i >= 0; i--) {
-        const f = state.foes[i];
-        const dist = Math.hypot(p.x - f.x, p.y - f.y) || 1;
-        if (dist > f.r + 24) {
-          const spd = f.isBoss ? 1.15 : 1.75;
-          f.x += ((p.x - f.x) / dist) * spd;
-          f.y += ((p.y - f.y) / dist) * spd;
-        } else if (now - state.lastHit > 1100) {
-          state.lastHit = now;
-          state.hp = Math.max(0, state.hp - f.dmg);
-          if (state.hp <= 0) { state.hp = state.maxHp; enterZone('PLAZA'); showToast('Resgatado para a Praça.'); break; }
-        }
-      }
-
-      return { ranked, active };
-    }
-
-    function renderScene(now, ranked, active) {
-      if (!ctx || !canvas) return;
-      if (!canvas.width || !canvas.height) resize();
-
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalAlpha = 1;
-
-      const p = state.player;
-      const meta = ZONE_META[state.zone] || ZONE_META.PLAZA;
-      ctx.fillStyle = meta.bg;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const camX = canvas.width / 2 - p.x * 0.45;
-      const camY = canvas.height / 2 - p.y * 0.45;
-
-      ctx.save();
-      ctx.translate(camX, camY);
-
-      drawDirectArena(meta);
-
-      ctx.strokeStyle = meta.ring;
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.ellipse(0, -10, 420, 270, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      if (state.zone === 'PLAZA') {
-        for (const pt of portals) drawPortal(pt, now);
-      }
-
-      for (const r of state.remnants) {
-        ctx.fillStyle = r.isBoss ? '#e879f9' : '#2dd4bf';
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, 10, 0, Math.PI * 2);
-        ctx.fill();
-        drawTag(r.x, r.y - 18, r.isBoss ? 'ALMA [E]' : 'RESTO [E]', null, '#fae8ff', true);
-      }
-
-      for (const f of state.foes) {
-        drawFoeSprite(f, now);
-        drawTag(f.x, f.y - f.r - 14, `${f.name} • Nv.${f.lv}`, f.hp / f.maxHp, f.isBoss ? '#fde047' : '#fecdd3', false);
-      }
-
-      active.forEach((ec, idx) => {
-        ctx.fillStyle = '#c084fc';
-        ctx.beginPath();
-        ctx.arc(ec._x, ec._y, 11, 0, Math.PI * 2);
-        ctx.fill();
-        drawTag(ec._x, ec._y - 22, `#${idx + 1} ★${ec.rank || 1}`, null, '#e9d5ff', true);
-      });
-
-      // Marcador brilhante de teste no (x, y) exato do jogador
-      ctx.save();
-      ctx.strokeStyle = '#34d399';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(p.x - 18, p.y);
-      ctx.lineTo(p.x + 18, p.y);
-      ctx.moveTo(p.x, p.y - 18);
-      ctx.lineTo(p.x, p.y + 18);
-      ctx.stroke();
-      ctx.restore();
-
-      drawPlayerSprite(p, now);
-      drawTag(p.x, p.y - 34, `${state.archName} • Nv.${state.level}`, state.hp / state.maxHp, '#7dd3fc', false);
-
-      for (const pr of state.projectiles) {
-        ctx.fillStyle = '#e0f2fe';
-        ctx.beginPath();
-        ctx.arc(pr.x, pr.y, 6.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.restore();
-    }
-
-    function updateHud(ranked, active) {
-      const p = state.player;
-      const meta = ZONE_META[state.zone] || ZONE_META.PLAZA;
-      const souls = ranked.filter(e => e.isBoss).length;
-      const boss = state.foes.find(f => f.isBoss);
-      setText('player-title', `${state.archName} — Nv. ${state.level}`);
-      setText('floor-label', state.zone === 'PLAZA' ? 'PRAÇA' : `ANDAR ${state.dungeonFloor}`);
-      const hpBar = document.getElementById('hp-bar');
-      const mpBar = document.getElementById('mp-bar');
-      if (hpBar) hpBar.style.width = `${(state.hp / state.maxHp) * 100}%`;
-      if (mpBar) mpBar.style.width = `${(state.mp / state.maxMp) * 100}%`;
-      setText('hp-text', `HP ${Math.ceil(state.hp)}/${state.maxHp}`);
-      setText('mp-text', `MP ${Math.ceil(state.mp)}/${state.maxMp}`);
-      setText('zone-label', meta.name);
-      setText('score-text', `Essência: ${state.essence}`);
-      setText('echo-count-text', `Ativos: ${active.length}/12 | Cofre: ${ranked.length}`);
-      setText('soul-count-text', `Almas: ${souls}`);
-      setText('boss-info', state.zone === 'PLAZA' ? 'Na Praça: aproxime-se de um portal.' : (boss ? `Chefe: ${boss.name} (Nv.${boss.lv}) — HP ${Math.ceil(boss.hp)}` : 'Sala limpa.'));
-      const nearSoul = state.remnants.some(r => Math.hypot(r.x - p.x, r.y - p.y) < 110);
-      const floatBtn = document.getElementById('btn-absorb-float');
-      if (floatBtn) floatBtn.style.display = nearSoul ? 'block' : 'none';
-      [['btn-auto-walk','pill-1',state.autoWalk],['btn-auto-skill','pill-2',state.autoSkill],['btn-auto-potion','pill-3',state.autoPotion]].forEach(([b,pl,on]) => {
-        document.getElementById(b)?.classList.toggle('active', on);
-        document.getElementById(pl)?.classList.toggle('auto-on', on);
-      });
-    }
-
-    function loop(now) {
-      let sim = { ranked: [], active: [] };
-      try {
-        sim = updateSimulation(now || performance.now());
-      } catch (err) {
-        showFatal(err && err.message ? err.message : String(err));
-      }
-      try {
-        renderScene(now || performance.now(), sim.ranked, sim.active);
-      } catch (err) {
-        showFatal(err && err.message ? err.message : String(err));
-      }
-      try {
-        updateHud(sim.ranked, sim.active);
-      } catch {}
-
-      requestAnimationFrame(loop);
-    }
-
-    loadGame();
-    spawnWave();
-    requestAnimationFrame(loop);
-  </script>
-</body>
-</html>
+      // Ondas de energia pulsando nas bordas
+      for (let w = 0; w < 2; w++) {
+        const phase = ((now * 0.0012 + w * 0.5) % 1);
+        const wr = pt.r * (0.95 + phase * 0.42);
+        ctx.strokeStyle = pal.wave;
+        ctx.globalAlpha = (1 - phase) * 0.45
