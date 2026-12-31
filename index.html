@@ -61,6 +61,7 @@
       position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
       background: radial-gradient(circle at center, #132c4e 0%, #060a12 100%); z-index: 20; gap: 18px; padding: 20px;
     }
+    #archetype-screen.hidden { display: none !important; pointer-events: none; }
     .arch-grid { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 820px; }
     .arch-card {
       width: 210px; padding: 16px; border-radius: 14px; cursor: pointer;
@@ -75,15 +76,15 @@
     <h1 style="color:#7dd3fc; letter-spacing:4px;">DESPERTAR — ALPHA 0.5</h1>
     <p style="color:#cbd5e1; max-width:560px; text-align:center;">Escolha sua classe inicial para descer pelas masmorras, absorver almas de chefes e ativar automação (1 / 2 / 3).</p>
     <div class="arch-grid">
-      <div class="arch-card" data-arch="mage">
+      <div class="arch-card" data-arch="mage" onclick="window.__enterArchetype && window.__enterArchetype('mage')">
         <h3 style="color:#38bdf8;">Mago Astral</h3>
         <p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">Explosões arcanas em área e alto fluxo de mana.</p>
       </div>
-      <div class="arch-card" data-arch="tank">
+      <div class="arch-card" data-arch="tank" onclick="window.__enterArchetype && window.__enterArchetype('tank')">
         <h3 style="color:#34d399;">Guardião de Aço</h3>
         <p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">Redução severa de dano e linha de frente.</p>
       </div>
-      <div class="arch-card" data-arch="necromancer">
+      <div class="arch-card" data-arch="necromancer" onclick="window.__enterArchetype && window.__enterArchetype('necromancer')">
         <h3 style="color:#c084fc;">Arauto das Sombras</h3>
         <p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">Foco em legião, almas de chefes e domínio.</p>
       </div>
@@ -136,10 +137,20 @@
   <button id="btn-absorb-float" type="button">Absorver Alma [E]</button>
   <div id="toast"></div>
 
+  <script>
+    window.__pendingArch = null;
+    window.__enterArchetype = function (id) {
+      window.__pendingArch = id;
+      const screen = document.getElementById('archetype-screen');
+      if (screen) screen.classList.add('hidden');
+      if (typeof window.__startGame === 'function') window.__startGame(id);
+    };
+  </script>
+
   <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-    const SAVE_KEY = 'despertar_alpha_05_save_v2';
+    const SAVE_KEY = 'despertar_alpha_05_save_v3';
     const ZONES = ['SANCTUARY', 'RIFT_MINOR', 'RIFT_DEEP'];
     const ZONE_THEMES = {
       SANCTUARY:  { name: 'SANTUÁRIO',       bg: 0x091628, fog: 0x091628, floor: 0x16324f, ring: 0x38bdf8, pillar: 0x60a5fa },
@@ -330,28 +341,27 @@
     }
 
     function enterArenaWithArchetype(id) {
-      try {
-        const map = {
-          mage: { id: 'mage', name: 'Mago Astral', color: 0x38bdf8 },
-          tank: { id: 'tank', name: 'Guardião de Aço', color: 0x34d399 },
-          necromancer: { id: 'necromancer', name: 'Arauto das Sombras', color: 0xc084fc },
-        };
-        state.arch = map[id] || map.mage;
-        if (playerMesh.children[0]?.material) playerMesh.children[0].material.color.setHex(state.arch.color);
-        state.maxHp = 120 + (state.arch.id === 'tank' ? 80 : 0);
-        state.maxMp = 100 + (state.arch.id === 'mage' ? 60 : 0);
-        state.hp = state.maxHp;
-        state.mp = state.maxMp;
-        state.zone = 'RIFT_MINOR';
-        applyZoneTheme();
-        spawnFloorWave();
-        saveGame();
-        updateHUD();
-      } finally {
-        const screen = document.getElementById('archetype-screen');
-        if (screen) screen.style.display = 'none';
-      }
+      document.getElementById('archetype-screen')?.classList.add('hidden');
+      const map = {
+        mage: { id: 'mage', name: 'Mago Astral', color: 0x38bdf8 },
+        tank: { id: 'tank', name: 'Guardião de Aço', color: 0x34d399 },
+        necromancer: { id: 'necromancer', name: 'Arauto das Sombras', color: 0xc084fc },
+      };
+      state.arch = map[id] || map.mage;
+      if (playerMesh.children[0]?.material) playerMesh.children[0].material.color.setHex(state.arch.color);
+      state.maxHp = 120 + (state.arch.id === 'tank' ? 80 : 0);
+      state.maxMp = 100 + (state.arch.id === 'mage' ? 60 : 0);
+      state.hp = state.maxHp;
+      state.mp = state.maxMp;
+      state.zone = 'RIFT_MINOR';
+      applyZoneTheme();
+      spawnFloorWave();
+      saveGame();
+      updateHUD();
     }
+
+    window.__startGame = enterArenaWithArchetype;
+    if (window.__pendingArch) enterArenaWithArchetype(window.__pendingArch);
 
     function toggleAuto(kind) {
       if (kind === 'walk') state.autoWalk = !state.autoWalk;
@@ -514,21 +524,12 @@
       });
     }
 
-    document.querySelectorAll('.arch-card').forEach(card => {
-      card.addEventListener('click', () => enterArenaWithArchetype(card.dataset.arch));
-    });
     document.getElementById('btn-auto-walk')?.addEventListener('click', () => toggleAuto('walk'));
     document.getElementById('btn-auto-skill')?.addEventListener('click', () => toggleAuto('skill'));
     document.getElementById('btn-auto-potion')?.addEventListener('click', () => toggleAuto('potion'));
     document.getElementById('btn-cycle-zone')?.addEventListener('click', cycleZone);
     document.getElementById('btn-reset-save')?.addEventListener('click', resetSave);
     document.getElementById('btn-absorb-float')?.addEventListener('click', absorbSoul);
-
-    window.selectArchetype = enterArenaWithArchetype;
-    window.toggleAuto = toggleAuto;
-    window.cycleZone = cycleZone;
-    window.resetSave = resetSave;
-    window.absorbSoul = absorbSoul;
 
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
@@ -564,4 +565,92 @@
         }
         if (vx || vz) {
           const len = Math.hypot(vx, vz) || 1;
-          playerMesh.position.x = THREE.MathUtils.clamp(playerMesh.position.x +
+          playerMesh.position.x = THREE.MathUtils.clamp(playerMesh.position.x + (vx / len) * 0.12, -11, 11);
+          playerMesh.position.z = THREE.MathUtils.clamp(playerMesh.position.z + (vz / len) * 0.12, -11, 11);
+          playerMesh.rotation.y = Math.atan2(vx, vz);
+        }
+
+        if (state.autoPotion && state.hp <= state.maxHp * 0.45) usePotion();
+        if (state.autoSkill && state.foes.length && now - state.lastSkillAt > 2400 && state.mp >= 22) {
+          state.lastSkillAt = now;
+          doSkillAoE();
+        }
+        if (time - lastAttackTick > 900) {
+          lastAttackTick = time;
+          if (state.foes.length && playerMesh.position.distanceTo(state.foes[0].mesh.position) < 6) doAttack();
+        }
+
+        activeEchoes.forEach((ec, idx) => {
+          const target = state.foes[idx % Math.max(state.foes.length, 1)];
+          const goal = target ? target.mesh.position : playerMesh.position;
+          const ang = (idx / Math.max(activeEchoes.length, 1)) * Math.PI * 2 + time * 0.0005;
+          const desired = new THREE.Vector3(goal.x + Math.cos(ang) * 3.1, 0, goal.z + Math.sin(ang) * 3.1);
+          ec.mesh.position.lerp(desired, 0.045);
+          if (target && now - lastAttackTick < 120) target.hp -= ec.dmg * 0.08;
+        });
+
+        for (let i = 0; i < activeEchoes.length; i++) {
+          for (let j = i + 1; j < activeEchoes.length; j++) {
+            const a = activeEchoes[i].mesh.position, b = activeEchoes[j].mesh.position;
+            const dx = a.x - b.x, dz = a.z - b.z, d = Math.hypot(dx, dz) || 0.001;
+            if (d < 1.65) {
+              const p = (1.65 - d) * 0.35;
+              a.x += (dx / d) * p; a.z += (dz / d) * p;
+              b.x -= (dx / d) * p; b.z -= (dz / d) * p;
+            }
+          }
+        }
+
+        for (let idx = state.foes.length - 1; idx >= 0; idx--) {
+          const foe = state.foes[idx];
+          if (!foe) continue;
+          const dx = playerMesh.position.x - foe.mesh.position.x;
+          const dz = playerMesh.position.z - foe.mesh.position.z;
+          const d = Math.hypot(dx, dz) || 1;
+          if (d > 1.8) {
+            foe.mesh.position.x += (dx / d) * (foe.isBoss ? 0.036 : 0.052);
+            foe.mesh.position.z += (dz / d) * (foe.isBoss ? 0.036 : 0.052);
+          } else if (now - lastEnemyHitPlayer > 1050) {
+            lastEnemyHitPlayer = now;
+            const tankFactor = state.arch.id === 'tank' ? 0.45 : 1;
+            const echoGuard = activeEchoes.length ? 0.72 : 1;
+            state.hp = Math.max(0, state.hp - Math.round(foe.dmg * tankFactor * echoGuard));
+            if (state.hp <= 0) {
+              state.hp = state.maxHp;
+              state.dungeonFloor = Math.max(1, state.dungeonFloor - 1);
+              showToast('Você caiu! Recuou 1 andar.');
+              spawnFloorWave();
+              break;
+            }
+          }
+          if (foe.hp <= 0) defeatFoe(idx);
+        }
+
+        state.remnants.forEach((r, i) => {
+          r.mesh.rotation.y += 0.03;
+          r.mesh.position.y = Math.sin(time * 0.004 + i) * 0.16;
+        });
+
+        for (let i = state.effects.length - 1; i >= 0; i--) {
+          const ef = state.effects[i];
+          const p = (now - ef.born) / ef.duration;
+          if (p >= 1) { scene.remove(ef.mesh); state.effects.splice(i, 1); }
+          else { ef.mesh.scale.setScalar(1 + p * 1.4); ef.mesh.material.opacity = 0.85 * (1 - p); }
+        }
+
+        camera.position.lerp(new THREE.Vector3(playerMesh.position.x, 14.5, playerMesh.position.z + 15.5), 0.08);
+        camera.lookAt(playerMesh.position.x, 0.8, playerMesh.position.z);
+        updateHUD();
+      }
+      renderer.render(scene, camera);
+    }
+
+    animate(0);
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
